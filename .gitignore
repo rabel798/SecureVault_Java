@@ -1,0 +1,23 @@
+# Compiled class files
+bin/
+*.class
+
+# Temporary and swap files
+*.tmp
+*.log
+*.lock
+
+# Node dependencies (if any)
+node_modules/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS files
+Thumbs.db
+Desktop.ini

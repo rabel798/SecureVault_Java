@@ -1,0 +1,6 @@
+Manifest-Version: 1.0
+Main-Class: com.tiet.securevault.SecureVaultApp
+Created-By: 21.0.7 (Eclipse Adoptium)
+Implementation-Title: SecureVault Password Manager
+Implementation-Version: 1.0.0
+Implementation-Vendor: Thapar Institute of Engineering and Technology
