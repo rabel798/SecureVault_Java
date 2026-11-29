@@ -45,6 +45,13 @@ public class AccountRecord implements Serializable {
         this.lastModifiedAt = this.createdAt;
     }
 
+    public AccountRecord(AccountRecord source) {
+        this(source.id, source.serviceName, source.username, source.password, source.url,
+                source.category, source.notes, source.favorite);
+        this.createdAt = source.createdAt;
+        this.lastModifiedAt = source.lastModifiedAt;
+    }
+
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

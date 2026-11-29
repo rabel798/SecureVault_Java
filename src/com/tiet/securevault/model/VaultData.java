@@ -13,6 +13,10 @@ import java.util.regex.Pattern;
 public class VaultData implements Serializable {
     private static final long serialVersionUID = 1L;
 
+    private static final String JSON_STRING = "\"[^\"\\\\]*+(?:\\\\.[^\"\\\\]*+)*+\"";
+    private static final Pattern RECORD = Pattern.compile("\\{((?:" + JSON_STRING + "|[^\"{}]++)*+)\\}");
+    private static final Pattern ESCAPE = Pattern.compile("\\\\(u[0-9a-fA-F]{4}|[\"\\\\/bfnrt])");
+
     private int version = 1;
     private long lastModified = System.currentTimeMillis();
     private List<AccountRecord> records = new ArrayList<>();
@@ -95,7 +99,7 @@ public class VaultData implements Serializable {
                 int arrEnd = json.lastIndexOf(']');
                 if (arrStart != -1 && arrEnd != -1 && arrEnd > arrStart) {
                     String arrContent = json.substring(arrStart + 1, arrEnd);
-                    Matcher objMatcher = Pattern.compile("\\{([^{}]+)\\}").matcher(arrContent);
+                    Matcher objMatcher = RECORD.matcher(arrContent);
 
                     while (objMatcher.find()) {
                         String objBody = objMatcher.group(1);
@@ -133,10 +137,11 @@ public class VaultData implements Serializable {
     }
 
     private static String getJsonString(String source, String key) {
-        Pattern p = Pattern.compile("\"" + key + "\"\\s*:\\s*\"((?:\\\\\"|[^\"])*)\"");
+        Pattern p = Pattern.compile("\"" + key + "\"\\s*:\\s*(" + JSON_STRING + ")");
         Matcher m = p.matcher(source);
         if (m.find()) {
-            return unescapeJson(m.group(1));
+            String quoted = m.group(1);
+            return unescapeJson(quoted.substring(1, quoted.length() - 1));
         }
         return "";
     }
@@ -150,13 +155,45 @@ public class VaultData implements Serializable {
         return "";
     }
 
-    private static String escapeJson(String s) {
-        if (s == null) return "";
-        return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
+    private static String escapeJson(String value) {
+        if (value == null) return "";
+        StringBuilder result = new StringBuilder(value.length());
+        for (int index = 0; index < value.length(); index++) {
+            char character = value.charAt(index);
+            switch (character) {
+                case '\\' -> result.append("\\\\");
+                case '"' -> result.append("\\\"");
+                case '\b' -> result.append("\\b");
+                case '\f' -> result.append("\\f");
+                case '\n' -> result.append("\\n");
+                case '\r' -> result.append("\\r");
+                case '\t' -> result.append("\\t");
+                default -> {
+                    if (character < 32) {
+                        result.append(String.format("\\u%04x", (int) character));
+                    } else {
+                        result.append(character);
+                    }
+                }
+            }
+        }
+        return result.toString();
     }
 
-    private static String unescapeJson(String s) {
-        if (s == null) return "";
-        return s.replace("\\\"", "\"").replace("\\\\", "\\").replace("\\n", "\n").replace("\\r", "\r").replace("\\t", "\t");
+    private static String unescapeJson(String value) {
+        Matcher escape = ESCAPE.matcher(value);
+        return escape.replaceAll(match -> {
+            String sequence = match.group(1);
+            String decoded = switch (sequence.charAt(0)) {
+                case 'b' -> "\b";
+                case 'f' -> "\f";
+                case 'n' -> "\n";
+                case 'r' -> "\r";
+                case 't' -> "\t";
+                case 'u' -> String.valueOf((char) Integer.parseInt(sequence.substring(1), 16));
+                default -> sequence;
+            };
+            return Matcher.quoteReplacement(decoded);
+        });
     }
 }

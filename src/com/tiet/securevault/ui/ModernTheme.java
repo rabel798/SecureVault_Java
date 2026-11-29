@@ -1,400 +1,209 @@
 package com.tiet.securevault.ui;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
+import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.geom.RoundRectangle2D;
+import javax.swing.plaf.basic.BasicScrollBarUI;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.Rectangle;
 
-/**
- * Apple-Themed Design System with Lando Norris Kinetic Animations.
- * Features 60 FPS animation loops, frosted glassmorphism, specular highlights,
- * and motorsport telemetry styling for SecureVault.
- */
-public class ModernTheme {
+final class ModernTheme {
+    static final Color BG = new Color(16, 24, 35);
+    static final Color SIDEBAR = new Color(20, 30, 43);
+    static final Color SURFACE = new Color(26, 38, 53);
+    static final Color HOVER = new Color(36, 53, 70);
+    static final Color BORDER = new Color(53, 71, 88);
+    static final Color TEXT = new Color(238, 244, 249);
+    static final Color MUTED = new Color(167, 184, 201);
+    static final Color ACCENT = new Color(126, 231, 195);
+    static final Color ACCENT_HOVER = new Color(166, 244, 215);
+    static final Color ACCENT_BG = new Color(33, 66, 66);
+    static final Color INK = new Color(12, 43, 37);
+    static final Color DANGER = new Color(255, 156, 160);
 
-    // Apple macOS Obsidian Dark Palette
-    public static final Color APPLE_BG = new Color(8, 8, 12);               // Deep Obsidian (#08080C)
-    public static final Color APPLE_SURFACE = new Color(18, 18, 24);         // Frosted Glass Card (#121218)
-    public static final Color APPLE_SURFACE_LIGHT = new Color(28, 28, 38);   // Hover Surface (#1C1C26)
-    public static final Color APPLE_SURFACE_ACCENT = new Color(38, 38, 52);  // Segmented Bar (#262634)
-    public static final Color APPLE_BORDER = new Color(46, 46, 60);          // Subtle Border (#2E2E3C)
-    public static final Color APPLE_BORDER_GLOW = new Color(0, 113, 227, 80);// Blue Accent Border Glow
+    static final Font BODY = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
+    static final Font SMALL = BODY.deriveFont(12f);
+    static final Font BOLD = BODY.deriveFont(Font.BOLD);
+    static final Font HEADING = BOLD.deriveFont(19f);
+    static final Font TITLE = BOLD.deriveFont(32f);
 
-    // Backward-compatibility aliases
-    public static final Color BG_DARK = APPLE_BG;
-    public static final Color CARD_SURFACE = APPLE_SURFACE;
-    public static final Color CARD_SURFACE_LIGHT = APPLE_SURFACE_LIGHT;
-    public static final Color BORDER_COLOR = APPLE_BORDER;
+    static void installDialogColors() {
+        UIManager.put("Panel.background", BG);
+        UIManager.put("OptionPane.background", BG);
+        UIManager.put("OptionPane.messageForeground", TEXT);
+        UIManager.put("Label.foreground", TEXT);
+    }
 
-    // Apple High-Vibrancy System Accents
-    public static final Color APPLE_BLUE = new Color(0, 113, 227);           // Signature Apple Blue (#0071E3)
-    public static final Color APPLE_BLUE_BRIGHT = new Color(10, 132, 255);   // Electric Neon Blue (#0A84FF)
-    public static final Color APPLE_GREEN = new Color(48, 209, 88);          // Apple Neon Emerald (#30D158)
-    public static final Color APPLE_AMBER = new Color(255, 159, 10);         // Apple Amber / Telemetry Gold (#FF9F0A)
-    public static final Color APPLE_PURPLE = new Color(191, 90, 242);        // Apple Neon Violet (#BF5AF2)
-    public static final Color APPLE_RED = new Color(255, 69, 58);            // Apple High-Alert Coral (#FF453A)
-    public static final Color APPLE_CYAN = new Color(100, 210, 255);         // Lando Telemetry Cyan (#64D2FF)
+    static JLabel label(String text, Font font, Color color) {
+        JLabel label = new JLabel();
+        label.putClientProperty("html.disable", Boolean.TRUE);
+        label.setText(text);
+        label.setFont(font);
+        label.setForeground(color);
+        return label;
+    }
 
-    public static final Color ACCENT_BLUE = APPLE_BLUE;
-    public static final Color GREEN_SUCCESS = APPLE_GREEN;
-    public static final Color AMBER_WARN = APPLE_AMBER;
-    public static final Color RED_DANGER = APPLE_RED;
+    static JPanel panel(Color color) {
+        JPanel panel = new JPanel();
+        panel.setBackground(color);
+        return panel;
+    }
 
-    // Typography Colors
-    public static final Color TEXT_PRIMARY = new Color(245, 245, 247);       // Apple Light Titanium (#F5F5F7)
-    public static final Color TEXT_MUTED = new Color(142, 142, 147);         // Apple Muted Silver (#8E8E93)
-    public static final Color TEXT_DIM = new Color(99, 99, 102);             // Micro-label Gray (#636366)
+    static JScrollPane scrollPane(JComponent content, Color background) {
+        JScrollPane scroll = new JScrollPane(content);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(background);
+        scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setUnitIncrement(18);
+        scroll.getVerticalScrollBar().setPreferredSize(new Dimension(9, 0));
+        scroll.getVerticalScrollBar().setUI(new BasicScrollBarUI() {
+            @Override
+            protected void paintTrack(Graphics graphics, JComponent component, Rectangle bounds) {
+                graphics.setColor(background);
+                graphics.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+            }
 
-    // Fonts: Clean San Francisco / Segoe UI Hierarchy
-    public static final Font FONT_BRAND = new Font("Segoe UI", Font.BOLD, 22);
-    public static final Font FONT_TITLE = new Font("Segoe UI", Font.BOLD, 17);
-    public static final Font FONT_SUBTITLE = new Font("Segoe UI", Font.PLAIN, 12);
-    public static final Font FONT_HEADING = new Font("Segoe UI", Font.BOLD, 14);
-    public static final Font FONT_HEADER = FONT_HEADING;
-    public static final Font FONT_BODY = new Font("Segoe UI", Font.PLAIN, 13);
-    public static final Font FONT_BODY_BOLD = new Font("Segoe UI", Font.BOLD, 13);
-    public static final Font FONT_SMALL = new Font("Segoe UI", Font.PLAIN, 11);
-    public static final Font FONT_MICRO = new Font("Segoe UI", Font.BOLD, 10);
-    public static final Font FONT_MONO = new Font("Consolas", Font.PLAIN, 13);
-    public static final Font FONT_MONO_BOLD = new Font("Consolas", Font.BOLD, 13);
-
-    // Global Animation Pulse State (Updated at 60 FPS)
-    private static float globalPulse = 0f;
-    private static boolean pulseGrowing = true;
-
-    static {
-        // Master 60 FPS animation timer (~16ms ticks)
-        Timer animTimer = new Timer(16, e -> {
-            if (pulseGrowing) {
-                globalPulse += 0.035f;
-                if (globalPulse >= 1.0f) {
-                    globalPulse = 1.0f;
-                    pulseGrowing = false;
+            @Override
+            protected void paintThumb(Graphics graphics, JComponent component, Rectangle bounds) {
+                if (!bounds.isEmpty()) {
+                    graphics.setColor(BORDER.brighter());
+                    graphics.fillRoundRect(bounds.x + 2, bounds.y, bounds.width - 4, bounds.height, 5, 5);
                 }
-            } else {
-                globalPulse -= 0.035f;
-                if (globalPulse <= 0.0f) {
-                    globalPulse = 0.0f;
-                    pulseGrowing = true;
-                }
+            }
+
+            @Override
+            protected JButton createDecreaseButton(int orientation) {
+                return createScrollSpacer();
+            }
+
+            @Override
+            protected JButton createIncreaseButton(int orientation) {
+                return createScrollSpacer();
+            }
+
+            private JButton createScrollSpacer() {
+                JButton spacer = new JButton();
+                spacer.setPreferredSize(new Dimension(0, 0));
+                return spacer;
             }
         });
-        animTimer.start();
+        return scroll;
     }
 
-    public static float getGlobalPulse() {
-        return globalPulse;
-    }
-
-    /**
-     * Creates an animated Apple-style button with hover transitions and specular shine.
-     */
-    public static JButton createAnimatedButton(String text, Color baseColor, Color hoverColor, Color fgColor, int radius) {
-        return new JButton(text) {
-            private float hoverProgress = 0f;
-            private Timer hoverTimer;
-
-            {
-                setFont(FONT_BODY_BOLD);
-                setForeground(fgColor);
-                setFocusPainted(false);
-                setBorderPainted(false);
-                setContentAreaFilled(false);
-                setOpaque(false);
-                setCursor(new Cursor(Cursor.HAND_CURSOR));
-                setBorder(new EmptyBorder(9, 18, 9, 18));
-
-                addMouseListener(new MouseAdapter() {
-                    @Override
-                    public void mouseEntered(MouseEvent e) {
-                        animateHover(true);
-                    }
-                    @Override
-                    public void mouseExited(MouseEvent e) {
-                        animateHover(false);
-                    }
-                });
-            }
-
-            private void animateHover(boolean enter) {
-                if (hoverTimer != null && hoverTimer.isRunning()) hoverTimer.stop();
-                hoverTimer = new Timer(15, ev -> {
-                    if (enter) {
-                        hoverProgress += 0.15f;
-                        if (hoverProgress >= 1f) {
-                            hoverProgress = 1f;
-                            hoverTimer.stop();
-                        }
-                    } else {
-                        hoverProgress -= 0.15f;
-                        if (hoverProgress <= 0f) {
-                            hoverProgress = 0f;
-                            hoverTimer.stop();
-                        }
-                    }
-                    repaint();
-                });
-                hoverTimer.start();
-            }
-
+    static JPanel card() {
+        JPanel panel = new JPanel() {
             @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-
-                int w = getWidth();
-                int h = getHeight();
-
-                // Interpolated background color
-                int r = (int) (baseColor.getRed() + (hoverColor.getRed() - baseColor.getRed()) * hoverProgress);
-                int gr = (int) (baseColor.getGreen() + (hoverColor.getGreen() - baseColor.getGreen()) * hoverProgress);
-                int b = (int) (baseColor.getBlue() + (hoverColor.getBlue() - baseColor.getBlue()) * hoverProgress);
-                Color currentColor = new Color(r, gr, b);
-
-                if (getModel().isPressed()) {
-                    currentColor = currentColor.darker();
-                }
-
-                // Apple Button Gradient (Subtle top-to-bottom specular highlight)
-                GradientPaint gp = new GradientPaint(
-                    0, 0, new Color(Math.min(255, currentColor.getRed() + 25), Math.min(255, currentColor.getGreen() + 25), Math.min(255, currentColor.getBlue() + 25)),
-                    0, h, currentColor
-                );
-                g2.setPaint(gp);
-                g2.fill(new RoundRectangle2D.Float(0, 0, w, h, radius, radius));
-
-                // Outer Specular Border
-                if (hoverProgress > 0) {
-                    g2.setColor(new Color(255, 255, 255, (int) (40 * hoverProgress)));
-                    g2.setStroke(new BasicStroke(1.5f));
-                    g2.draw(new RoundRectangle2D.Float(0.75f, 0.75f, w - 1.5f, h - 1.5f, radius, radius));
-                } else {
-                    g2.setColor(new Color(255, 255, 255, 18));
-                    g2.setStroke(new BasicStroke(1.0f));
-                    g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1, h - 1, radius, radius));
-                }
-
-                // Text centered
-                FontMetrics fm = g2.getFontMetrics(getFont());
-                int textX = (w - fm.stringWidth(getText())) / 2;
-                int textY = (h - fm.getHeight()) / 2 + fm.getAscent();
-
-                g2.setFont(getFont());
-                g2.setColor(fgColor);
-                g2.drawString(getText(), textX, textY);
-                g2.dispose();
+            protected void paintComponent(Graphics graphics) {
+                paintBox(graphics, getWidth(), getHeight(), SURFACE, BORDER, 16);
             }
         };
+        panel.setOpaque(false);
+        return panel;
     }
 
-    public static JButton createButton(String text, Color bgColor, Color fgColor, Font font) {
-        JButton btn = createAnimatedButton(text, bgColor, bgColor.brighter(), fgColor, 8);
-        if (font != null) btn.setFont(font);
-        return btn;
+    static JButton button(String text, VaultIcon.Shape icon, boolean primary) {
+        return button(text, icon, primary ? INK : TEXT,
+                primary ? ACCENT : SURFACE, primary ? ACCENT_HOVER : HOVER);
     }
 
-    /**
-     * Creates an Apple Frosted Glass Card with a subtle top reflection edge.
-     */
-    public static JPanel createGlassCard() {
-        JPanel card = new JPanel() {
+    static JButton button(String text, VaultIcon.Shape icon, Color foreground, Color background, Color hover) {
+        JButton button = new JButton(text) {
             @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-                int w = getWidth();
-                int h = getHeight();
-
-                // Frosted Glass Dark Fill
-                g2.setColor(APPLE_SURFACE);
-                g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 16, 16));
-
-                // Subtle Top Edge Specular Reflection (Apple style)
-                GradientPaint topEdge = new GradientPaint(
-                    0, 0, new Color(255, 255, 255, 30),
-                    0, 4, new Color(255, 255, 255, 0)
-                );
-                g2.setPaint(topEdge);
-                g2.fill(new RoundRectangle2D.Float(1, 1, w - 2, 4, 14, 14));
-
-                // Clean Sub-Pixel Border
-                g2.setColor(APPLE_BORDER);
-                g2.setStroke(new BasicStroke(1.0f));
-                g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1, h - 1, 16, 16));
-
-                g2.dispose();
-                super.paintComponent(g);
+            protected void paintComponent(Graphics graphics) {
+                Color fill = getModel().isPressed() ? hover.darker()
+                        : getModel().isRollover() ? hover : background;
+                paintBox(graphics, getWidth(), getHeight(), fill, isFocusOwner() ? ACCENT : fill, 11);
+                super.paintComponent(graphics);
             }
         };
-        card.setOpaque(false);
-        card.setBorder(new EmptyBorder(16, 20, 16, 20));
-        return card;
+        button.setForeground(foreground);
+        button.setFont(BOLD);
+        button.setOpaque(false);
+        button.setContentAreaFilled(false);
+        button.setFocusPainted(false);
+        button.setBorder(new EmptyBorder(10, 13, 10, 13));
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        if (icon != null) {
+            button.setIcon(new VaultIcon(icon, foreground, 18));
+            button.setIconTextGap(8);
+        }
+        return button;
     }
 
-    public static JPanel createCardPanel() {
-        return createGlassCard();
+    static JButton iconButton(VaultIcon.Shape icon, String label, Color color) {
+        JButton button = button("", icon, color, SURFACE, HOVER);
+        button.setBorder(new EmptyBorder(8, 8, 8, 8));
+        button.setToolTipText(label);
+        button.getAccessibleContext().setAccessibleName(label);
+        return button;
     }
 
-    /**
-     * Creates a pulsing telemetry beacon badge (Lando Norris motorsport dashboard style).
-     */
-    public static JComponent createPulsingStatusBadge(String text, Color accentColor) {
-        JPanel p = new JPanel() {
-            {
-                Timer t = new Timer(30, e -> repaint());
-                t.start();
-            }
-
+    static JLabel iconBadge(VaultIcon.Shape icon, int badgeSize, int iconSize) {
+        JLabel badge = new JLabel(new VaultIcon(icon, ACCENT, iconSize), SwingConstants.CENTER) {
             @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-
-                int w = getWidth();
-                int h = getHeight();
-
-                // Frosted pill background
-                g2.setColor(new Color(accentColor.getRed(), accentColor.getGreen(), accentColor.getBlue(), 25));
-                g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 20, 20));
-
-                g2.setColor(new Color(accentColor.getRed(), accentColor.getGreen(), accentColor.getBlue(), 60));
-                g2.setStroke(new BasicStroke(1.0f));
-                g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1, h - 1, 20, 20));
-
-                // Pulsing Green / Cyan Radar Dot
-                float pulse = getGlobalPulse();
-                int dotSize = 8;
-                int dotX = 12;
-                int dotY = (h - dotSize) / 2;
-
-                // Outer animated aura
-                int auraSize = (int) (dotSize + 6 * pulse);
-                int auraX = dotX - (auraSize - dotSize) / 2;
-                int auraY = dotY - (auraSize - dotSize) / 2;
-                g2.setColor(new Color(accentColor.getRed(), accentColor.getGreen(), accentColor.getBlue(), (int) (120 * (1.0f - pulse))));
-                g2.fillOval(auraX, auraY, auraSize, auraSize);
-
-                // Core dot
-                g2.setColor(accentColor);
-                g2.fillOval(dotX, dotY, dotSize, dotSize);
-
-                // Text
-                g2.setFont(FONT_MICRO);
-                g2.setColor(TEXT_PRIMARY);
-                g2.drawString(text, dotX + dotSize + 8, (h - g2.getFontMetrics().getHeight()) / 2 + g2.getFontMetrics().getAscent());
-
-                g2.dispose();
-            }
-
-            @Override
-            public Dimension getPreferredSize() {
-                FontMetrics fm = getFontMetrics(FONT_MICRO);
-                int strW = fm.stringWidth(text);
-                return new Dimension(strW + 36, 26);
+            protected void paintComponent(Graphics graphics) {
+                paintBox(graphics, getWidth(), getHeight(), ACCENT_BG, ACCENT_BG, 12);
+                super.paintComponent(graphics);
             }
         };
-        p.setOpaque(false);
-        return p;
+        Dimension size = new Dimension(badgeSize, badgeSize);
+        badge.setPreferredSize(size);
+        badge.setMaximumSize(size);
+        return badge;
     }
 
-    /**
-     * Creates an Apple Input Field with glowing focus states.
-     */
-    public static JTextField createAppleTextField(int cols) {
-        JTextField tf = new JTextField(cols) {
-            private boolean focused = false;
-            {
-                addFocusListener(new java.awt.event.FocusAdapter() {
-                    public void focusGained(java.awt.event.FocusEvent e) { focused = true; repaint(); }
-                    public void focusLost(java.awt.event.FocusEvent e) { focused = false; repaint(); }
-                });
-            }
-
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-                int w = getWidth();
-                int h = getHeight();
-
-                g2.setColor(APPLE_SURFACE);
-                g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 10, 10));
-
-                if (focused) {
-                    g2.setColor(APPLE_BLUE_BRIGHT);
-                    g2.setStroke(new BasicStroke(1.8f));
-                } else {
-                    g2.setColor(APPLE_BORDER);
-                    g2.setStroke(new BasicStroke(1.0f));
-                }
-                g2.draw(new RoundRectangle2D.Float(0.9f, 0.9f, w - 1.8f, h - 1.8f, 10, 10));
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        tf.setFont(FONT_BODY);
-        tf.setForeground(TEXT_PRIMARY);
-        tf.setCaretColor(APPLE_BLUE_BRIGHT);
-        tf.setOpaque(false);
-        tf.setBorder(new EmptyBorder(8, 12, 8, 12));
-        return tf;
+    static void styleField(JTextField field) {
+        field.setFont(BODY);
+        field.setForeground(TEXT);
+        field.setBackground(SURFACE);
+        field.setCaretColor(ACCENT);
+        field.setSelectionColor(ACCENT_BG);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER), new EmptyBorder(9, 11, 9, 11)));
     }
 
-    public static JTextField createTextField(int cols) {
-        return createAppleTextField(cols);
+    static JButton revealButton(JPasswordField field) {
+        char mask = field.getEchoChar();
+        JButton button = iconButton(VaultIcon.Shape.EYE, "Show password", MUTED);
+        button.addActionListener(event -> {
+            boolean show = field.getEchoChar() != 0;
+            field.setEchoChar(show ? (char) 0 : mask);
+            button.setIcon(new VaultIcon(show ? VaultIcon.Shape.EYE_OFF : VaultIcon.Shape.EYE, MUTED, 18));
+            String label = show ? "Hide password" : "Show password";
+            button.setToolTipText(label);
+            button.getAccessibleContext().setAccessibleName(label);
+        });
+        return button;
     }
 
-    /**
-     * Creates an Apple Password Field with glowing focus states.
-     */
-    public static JPasswordField createApplePasswordField(int cols) {
-        JPasswordField pf = new JPasswordField(cols) {
-            private boolean focused = false;
-            {
-                addFocusListener(new java.awt.event.FocusAdapter() {
-                    public void focusGained(java.awt.event.FocusEvent e) { focused = true; repaint(); }
-                    public void focusLost(java.awt.event.FocusEvent e) { focused = false; repaint(); }
-                });
-            }
-
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-                int w = getWidth();
-                int h = getHeight();
-
-                g2.setColor(APPLE_SURFACE);
-                g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 10, 10));
-
-                if (focused) {
-                    g2.setColor(APPLE_BLUE_BRIGHT);
-                    g2.setStroke(new BasicStroke(1.8f));
-                } else {
-                    g2.setColor(APPLE_BORDER);
-                    g2.setStroke(new BasicStroke(1.0f));
-                }
-                g2.draw(new RoundRectangle2D.Float(0.9f, 0.9f, w - 1.8f, h - 1.8f, 10, 10));
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        pf.setFont(FONT_MONO);
-        pf.setForeground(TEXT_PRIMARY);
-        pf.setCaretColor(APPLE_BLUE_BRIGHT);
-        pf.setOpaque(false);
-        pf.setBorder(new EmptyBorder(8, 12, 8, 12));
-        return pf;
+    static void alignLeft(JComponent component) {
+        component.setAlignmentX(JComponent.LEFT_ALIGNMENT);
     }
 
-    public static JPasswordField createPasswordField(int cols) {
-        return createApplePasswordField(cols);
+    private static void paintBox(Graphics graphics, int width, int height, Color fill, Color stroke, int radius) {
+        Graphics2D g = (Graphics2D) graphics.create();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(fill);
+        g.fillRoundRect(0, 0, width, height, radius, radius);
+        g.setColor(stroke);
+        g.drawRoundRect(0, 0, width - 1, height - 1, radius, radius);
+        g.dispose();
     }
+
+    private ModernTheme() {}
 }

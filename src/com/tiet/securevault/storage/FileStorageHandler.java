@@ -127,18 +127,4 @@ public class FileStorageHandler {
         return new VaultSession(vaultData, key, salt, iterations);
     }
 
-    /**
-     * Deliberately flips one bit in the ciphertext of the vault file.
-     * Used for live university viva demonstration of AEAD integrity checking.
-     */
-    public static void tamperBitInFile(File file) throws Exception {
-        if (!file.exists()) throw new FileNotFoundException("Cannot tamper non-existent file.");
-
-        byte[] bytes = Files.readAllBytes(file.toPath());
-        if (bytes.length > 50) {
-            // Flip the last bit of offset 45 (inside ciphertext)
-            bytes[45] ^= 0x01;
-            Files.write(file.toPath(), bytes);
-        }
-    }
 }

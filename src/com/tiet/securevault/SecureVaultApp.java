@@ -4,7 +4,9 @@ import com.tiet.securevault.storage.FileStorageHandler;
 import com.tiet.securevault.ui.DashboardFrame;
 import com.tiet.securevault.ui.LoginDialog;
 
-import javax.swing.*;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
 import java.io.File;
 
 /**
@@ -31,28 +33,22 @@ public class SecureVaultApp {
         System.setProperty("swing.aatext", "true");
 
         try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception ignored) {}
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+        } catch (ReflectiveOperationException | UnsupportedLookAndFeelException ignored) {
+            // Swing can use its default look and feel.
+        }
 
-        SwingUtilities.invokeLater(() -> {
-            File vaultFile = DEFAULT_VAULT_FILE;
-            if (args.length > 0) {
-                vaultFile = new File(args[0]);
-            }
+        File vaultFile = args.length == 0 ? DEFAULT_VAULT_FILE : new File(args[0]);
+        SwingUtilities.invokeLater(() -> showLogin(vaultFile));
+    }
 
-            // Launch Master Login Dialog
-            LoginDialog loginDlg = new LoginDialog(null, vaultFile);
-            loginDlg.setVisible(true);
-
-            FileStorageHandler.VaultSession session = loginDlg.getAuthenticatedSession();
-            if (session != null) {
-                // Open Main Dashboard on successful unlock
-                DashboardFrame dashboard = new DashboardFrame(vaultFile, session);
-                dashboard.setVisible(true);
-            } else {
-                // User closed login dialog without authenticating
-                System.exit(0);
-            }
-        });
+    private static void showLogin(File vaultFile) {
+        LoginDialog login = new LoginDialog(null, vaultFile);
+        login.setVisible(true);
+        FileStorageHandler.VaultSession session = login.getAuthenticatedSession();
+        if (session != null) {
+            DashboardFrame dashboard = new DashboardFrame(vaultFile, session);
+            dashboard.setVisible(true);
+        }
     }
 }
