@@ -834,6 +834,328 @@
         .lock-card p { font-size: 0.85rem; color: var(--text-secondary); }
 
         .hidden { display: none !important; }
+    
+        /* --- EXACT SCREENSHOT VAULT MOBILE CARD LAYOUT --- */
+        .vault-mobile-wrapper {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 24px 16px 100px 16px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        .vault-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .vault-top-bar h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .vault-top-bar .vault-items-badge {
+            font-size: 0.95rem;
+            color: #8b9bb4;
+            font-weight: 500;
+        }
+
+        .vault-search-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        .vault-search-field {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: #111827;
+            border: 1px solid #1f293d;
+            border-radius: 12px;
+            padding: 10px 14px;
+            gap: 10px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .vault-search-field:focus-within {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .vault-search-field svg {
+            width: 17px;
+            height: 17px;
+            color: #8b9bb4;
+            stroke-width: 2.2;
+            flex-shrink: 0;
+        }
+
+        .vault-search-field input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #ffffff;
+            font-size: 0.95rem;
+            width: 100%;
+        }
+
+        .vault-search-field input::placeholder {
+            color: #6b7a90;
+        }
+
+        .vault-filter-btn {
+            background: transparent;
+            border: none;
+            color: #8b9bb4;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        .vault-filter-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .vault-filter-btn svg {
+            width: 22px;
+            height: 22px;
+            stroke-width: 2;
+        }
+
+        .vault-section-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0 10px 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .vault-section-title-row h3 {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .vault-section-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+            color: #8b9bb4;
+        }
+
+        .vault-chevron {
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .vault-card-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .vault-item-card {
+            background: #111a29;
+            border: 1px solid #1c273a;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.15s, border-color 0.15s, transform 0.15s;
+            position: relative;
+        }
+
+        .vault-item-card:hover {
+            background: #152236;
+            border-color: #2a3a52;
+            transform: translateY(-1px);
+        }
+
+        .card-brand-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: #1a2436;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+            overflow: hidden;
+            border: 1px solid #233148;
+        }
+
+        .card-brand-box.github {
+            background: #ffffff;
+            color: #000000;
+            border: none;
+        }
+
+        .card-brand-box.annas {
+            background: #000000;
+            color: #ffffff;
+            font-weight: 900;
+            font-family: serif;
+            font-size: 1.3rem;
+            border: none;
+        }
+
+        .card-center-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 0;
+            margin-left: 14px;
+        }
+
+        .card-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-subtext {
+            font-size: 0.8rem;
+            color: #8b9bb4;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-right-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-shrink: 0;
+            margin-left: 10px;
+        }
+
+        .card-action-icon {
+            color: #8b9bb4;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        .card-action-icon:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .card-action-icon svg {
+            width: 19px;
+            height: 19px;
+            stroke-width: 2;
+        }
+
+        /* 3-dots Context Menu */
+        .card-popup-menu {
+            position: absolute;
+            right: 14px;
+            top: 48px;
+            background: #182235;
+            border: 1px solid #28374e;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+            z-index: 60;
+            min-width: 160px;
+            padding: 6px 0;
+            display: none;
+            flex-direction: column;
+        }
+
+        .card-popup-menu.show {
+            display: flex;
+            animation: fadeInMenu 0.15s ease-out;
+        }
+
+        .card-popup-item {
+            padding: 9px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            transition: background 0.1s;
+        }
+
+        .card-popup-item:hover {
+            background: #233148;
+        }
+
+        .card-popup-item.danger {
+            color: #f87171;
+        }
+
+        .card-popup-item.danger:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        /* Floating Action Button (FAB) */
+        .mobile-fab-btn {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #60a5fa;
+            color: #0b111e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(96, 165, 250, 0.4);
+            transition: transform 0.2s, background 0.2s;
+            z-index: 50;
+        }
+
+        .mobile-fab-btn:hover {
+            transform: scale(1.08);
+            background: #7bb6fc;
+        }
+
+        .mobile-fab-btn svg {
+            width: 26px;
+            height: 26px;
+            stroke-width: 2.8;
+            color: #0b111e;
+        }
+
     </style>
 </head>
 <body>
@@ -886,7 +1208,7 @@
     </header>
 
     <!-- Main Workspace -->
-    <div class="app-container">
+    <div class="app-container" style="display: block;">
 
         <!-- Sidebar -->
         <aside>
@@ -983,104 +1305,78 @@
         </aside>
 
         <!-- Main Content Area -->
-        <main>
-            <!-- Stats Grid -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon blue">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    </div>
-                    <div class="stat-info">
-                        <h5>Total Accounts</h5>
-                        <p id="stat-total-accounts">0</p>
-                        <span>Encrypted records</span>
-                    </div>
+        <main style="background: #0b111d; min-height: 100vh;">
+            <div class="vault-mobile-wrapper">
+                <!-- Top Bar: Vault + 212 items -->
+                <div class="vault-top-bar">
+                    <h1>Vault</h1>
+                    <span class="vault-items-badge" id="header-items-count">0 items</span>
                 </div>
 
-                <div class="stat-card">
-                    <div class="stat-icon green">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <!-- Search & Sliders Filter Row -->
+                <div class="vault-search-row">
+                    <div class="vault-search-field">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="search-input" placeholder="Search" oninput="renderVaultCards()">
                     </div>
-                    <div class="stat-info">
-                        <h5>Mean Entropy</h5>
-                        <p id="stat-mean-entropy">0.0 b</p>
-                        <span id="stat-entropy-rating">High Security</span>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon amber">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
-                    </div>
-                    <div class="stat-info">
-                        <h5>Security Score</h5>
-                        <p id="stat-security-score">100%</p>
-                        <span>Zero reused keys</span>
-                    </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon maroon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                    </div>
-                    <div class="stat-info">
-                        <h5>Container Size</h5>
-                        <p id="stat-vault-size">0 B</p>
-                        <span>Binary payload</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Toolbar -->
-            <div class="toolbar">
-                <div class="search-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="search-input" class="search-input" placeholder="Search service, username, tags..." oninput="handleSearch()">
-                    <span class="search-shortcut">/</span>
-                </div>
-
-                <div class="toolbar-controls">
-                    <select class="select-input" id="sort-select" onchange="renderVaultTable()">
-                        <option value="name-asc">Service (A to Z)</option>
-                        <option value="name-desc">Service (Z to A)</option>
-                        <option value="entropy-desc">Entropy (Strongest First)</option>
-                        <option value="date-desc">Recently Modified</option>
-                    </select>
-
-                    <button class="btn btn-primary" onclick="openAddCredentialModal()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        Add Credential
+                    <button class="vault-filter-btn" title="Filter Options" onclick="toggleSlidersFilter(event)">
+                        <!-- Sliders Icon Matching Screenshot -->
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="4" y1="21" x2="4" y2="14"/>
+                            <line x1="4" y1="10" x2="4" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="12"/>
+                            <line x1="12" y1="8" x2="12" y2="3"/>
+                            <line x1="20" y1="21" x2="20" y2="16"/>
+                            <line x1="20" y1="12" x2="20" y2="3"/>
+                            <line x1="1" y1="14" x2="7" y2="14"/>
+                            <line x1="9" y1="8" x2="15" y2="8"/>
+                            <line x1="17" y1="16" x2="23" y2="16"/>
+                        </svg>
                     </button>
-                </div>
-            </div>
 
-            <!-- Table of Accounts -->
-            <div class="table-container">
-                <div class="table-header-bar">
-                    <h2 id="table-view-title">All Stored Accounts</h2>
-                    <span style="font-size: 0.8rem; color: var(--text-muted);" id="table-count-label">Showing 0 records</span>
+                    <!-- Filter Dropdown Menu -->
+                    <div id="filter-dropdown-menu" class="card-popup-menu" style="right: 0; top: 48px;">
+                        <button class="card-popup-item" onclick="setCategoryFilter('all')">✓  All Categories</button>
+                        <button class="card-popup-item" onclick="setCategoryFilter('Academic')">🎓  Academic</button>
+                        <button class="card-popup-item" onclick="setCategoryFilter('Enterprise')">💼  Enterprise</button>
+                        <button class="card-popup-item" onclick="setCategoryFilter('Finance')">🏦  Finance</button>
+                        <button class="card-popup-item" onclick="setCategoryFilter('Personal')">🔑  Personal</button>
+                        <div style="border-top: 1px solid #28374e; margin: 4px 0;"></div>
+                        <button class="card-popup-item" onclick="openAuditModal()">🛡️  Security Health Audit</button>
+                        <button class="card-popup-item" onclick="openTamperModal()">⚠  Test Bit Tampering</button>
+                        <button class="card-popup-item" onclick="lockVault()">🔒  Lock Vault</button>
+                    </div>
                 </div>
 
-                <table class="vault-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 25%;">Service & URL</th>
-                            <th style="width: 22%;">Username / Email</th>
-                            <th style="width: 25%;">Secret Password</th>
-                            <th style="width: 14%;">Category & Score</th>
-                            <th style="width: 14%; text-align: right;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="vault-tbody">
-                        <!-- Dynamically populated rows -->
-                    </tbody>
-                </table>
-
-                <div id="empty-state" class="empty-state hidden">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    <h3>No Credentials Found</h3>
-                    <p style="margin-top: 4px; font-size: 0.85rem;">Click "+ Add Credential" to create your first encrypted account record.</p>
+                <!-- Favorites Section -->
+                <div id="favorites-section">
+                    <div class="vault-section-title-row" onclick="toggleFavoritesCollapse()">
+                        <h3>Favorites</h3>
+                        <div class="vault-section-meta">
+                            <span id="fav-count-badge">0</span>
+                            <span class="vault-chevron" id="fav-chevron">^</span>
+                        </div>
+                    </div>
+                    <div class="vault-card-stack" id="favorites-card-stack"></div>
                 </div>
+
+                <!-- All Items Section -->
+                <div id="all-items-section" style="margin-top: 18px;">
+                    <div class="vault-card-stack" id="items-card-stack"></div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state hidden" style="margin-top: 40px; text-align: center;">
+                    <p style="color: #8b9bb4; font-size: 0.95rem;">No matching credentials found in vault.</p>
+                </div>
+
+                <!-- Floating Action Button (FAB) + Button -->
+                <button class="mobile-fab-btn" onclick="openAddCredentialModal()" title="Add Credential">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <line x1="12" y1="5" x2="12" y2="19"/>
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                </button>
             </div>
         </main>
     </div>
@@ -1675,6 +1971,215 @@
                 }
             }
         }
+
+        
+        let favoritesExpanded = true;
+
+        function toggleFavoritesCollapse() {
+            favoritesExpanded = !favoritesExpanded;
+            const stack = document.getElementById('favorites-card-stack');
+            const chevron = document.getElementById('fav-chevron');
+            if (stack) stack.style.display = favoritesExpanded ? 'flex' : 'none';
+            if (chevron) chevron.textContent = favoritesExpanded ? '^' : 'v';
+        }
+
+        function toggleSlidersFilter(e) {
+            e.stopPropagation();
+            const menu = document.getElementById('filter-dropdown-menu');
+            if (menu) menu.classList.toggle('show');
+        }
+
+        function setCategoryFilter(cat) {
+            activeCategoryFilter = cat;
+            const menu = document.getElementById('filter-dropdown-menu');
+            if (menu) menu.classList.remove('show');
+            renderVaultCards();
+        }
+
+        // Close dropdowns on outside click
+        window.addEventListener('click', () => {
+            document.querySelectorAll('.card-popup-menu.show').forEach(m => m.classList.remove('show'));
+        });
+
+        function renderVaultCards() {
+            const allRecords = activeVault.records;
+            const headerCount = document.getElementById('header-items-count');
+            if (headerCount) headerCount.textContent = `${allRecords.length} items`;
+
+            const favStack = document.getElementById('favorites-card-stack');
+            const itemsStack = document.getElementById('items-card-stack');
+            const favSection = document.getElementById('favorites-section');
+            const favCountBadge = document.getElementById('fav-count-badge');
+            const emptyState = document.getElementById('empty-state');
+            const searchInput = document.getElementById('search-input');
+            const searchQuery = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            if (!favStack || !itemsStack) return;
+
+            favStack.innerHTML = '';
+            itemsStack.innerHTML = '';
+
+            let filtered = allRecords.filter(r => {
+                const matchCategory = activeCategoryFilter === 'all' || 
+                                     (activeCategoryFilter === 'Favorites' ? r.favorite : r.category === activeCategoryFilter);
+                const matchSearch = !searchQuery || 
+                                    r.serviceName.toLowerCase().includes(searchQuery) ||
+                                    r.username.toLowerCase().includes(searchQuery) ||
+                                    (r.url && r.url.toLowerCase().includes(searchQuery));
+                return matchCategory && matchSearch;
+            });
+
+            const favorites = filtered.filter(r => r.favorite);
+            const others = filtered.filter(r => !r.favorite);
+
+            if (favCountBadge) favCountBadge.textContent = favorites.length;
+            if (favSection) favSection.style.display = favorites.length > 0 ? 'block' : 'none';
+
+            if (filtered.length === 0) {
+                if (emptyState) emptyState.classList.remove('hidden');
+            } else {
+                if (emptyState) emptyState.classList.add('hidden');
+            }
+
+            favorites.forEach(rec => favStack.appendChild(createMobileCard(rec)));
+            others.forEach(rec => itemsStack.appendChild(createMobileCard(rec)));
+        }
+
+        function createMobileCard(rec) {
+            const card = document.createElement('div');
+            card.className = 'vault-item-card';
+
+            const name = rec.serviceName || 'Untitled';
+            const sub = rec.username || rec.url || '';
+            const isGithub = name.toLowerCase().includes('github');
+            const isAnnas = name.toLowerCase().includes('anna');
+            const isWifi = name.toLowerCase().includes('wifi');
+            const isLockwise = name.toLowerCase().includes('lockwise') || name.toLowerCase().includes('web');
+
+            let iconHtml = '';
+            if (isGithub) {
+                iconHtml = `<div class="card-brand-box github"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg></div>`;
+            } else if (isAnnas) {
+                iconHtml = `<div class="card-brand-box annas">A</div>`;
+            } else if (isWifi) {
+                iconHtml = `<div class="card-brand-box">📶</div>`;
+            } else if (isLockwise) {
+                iconHtml = `<div class="card-brand-box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8b9bb4" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>`;
+            } else {
+                iconHtml = `<div class="card-brand-box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#8b9bb4" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>`;
+            }
+
+            const linkBtnHtml = (rec.url && rec.url.trim().length > 0) ? `
+                <button class="card-action-icon" title="Open URL in Browser" onclick="window.open('${escapeAttr(rec.url)}', '_blank')">
+                    <!-- Square with outward arrow icon -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                </button>
+            ` : '';
+
+            card.innerHTML = `
+                <div class="vault-card-left">
+                    ${iconHtml}
+                    <div class="card-center-text">
+                        <span class="card-name">${escapeHtml(name)}</span>
+                        <span class="card-subtext">${escapeHtml(sub)}</span>
+                    </div>
+                </div>
+
+                <div class="card-right-actions">
+                    ${linkBtnHtml}
+
+                    <!-- Copy Password Icon (Two overlapping squares) -->
+                    <button class="card-action-icon" title="Copy Password" onclick="copyPasswordDirectly('${rec.id}')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                    </button>
+
+                    <!-- Three Vertical Dots Menu Button -->
+                    <button class="card-action-icon" title="Actions Menu" onclick="toggleCardMenu(event, '${rec.id}')">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="12" cy="5" r="2"/>
+                            <circle cx="12" cy="12" r="2"/>
+                            <circle cx="12" cy="19" r="2"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- 3-Dots Popup Dropdown Menu -->
+                <div class="card-popup-menu" id="menu-${rec.id}">
+                    <button class="card-popup-item" onclick="openEditCredentialModal('${rec.id}')">
+                        ✏  Edit Account
+                    </button>
+                    <button class="card-popup-item" onclick="copyUsernameDirectly('${rec.id}')">
+                        📋  Copy Username
+                    </button>
+                    <button class="card-popup-item" onclick="toggleCardFavorite('${rec.id}')">
+                        ${rec.favorite ? '★  Remove Favorite' : '☆  Add to Favorites'}
+                    </button>
+                    <div style="border-top: 1px solid #28374e; margin: 4px 0;"></div>
+                    <button class="card-popup-item danger" onclick="deleteAccountDirectly('${rec.id}')">
+                        🗑  Delete Account
+                    </button>
+                </div>
+            `;
+            return card;
+        }
+
+        function toggleCardMenu(e, id) {
+            e.stopPropagation();
+            const currentMenu = document.getElementById(`menu-${id}`);
+            const wasOpen = currentMenu.classList.contains('show');
+            document.querySelectorAll('.card-popup-menu.show').forEach(m => m.classList.remove('show'));
+            if (!wasOpen) currentMenu.classList.add('show');
+        }
+
+        function copyPasswordDirectly(id) {
+            const rec = activeVault.records.find(r => r.id === id);
+            if (rec) {
+                navigator.clipboard.writeText(rec.password);
+                showToast(`Password copied for ${rec.serviceName}!`, 'success');
+            }
+        }
+
+        function copyUsernameDirectly(id) {
+            const rec = activeVault.records.find(r => r.id === id);
+            if (rec && rec.username) {
+                navigator.clipboard.writeText(rec.username);
+                showToast(`Username copied for ${rec.serviceName}!`, 'info');
+            }
+        }
+
+        function toggleCardFavorite(id) {
+            const rec = activeVault.records.find(r => r.id === id);
+            if (rec) {
+                rec.favorite = !rec.favorite;
+                saveVaultToFile();
+                renderVaultCards();
+                showToast(rec.favorite ? 'Added to favorites!' : 'Removed from favorites.', 'info');
+            }
+        }
+
+        function deleteAccountDirectly(id) {
+            const rec = activeVault.records.find(r => r.id === id);
+            if (rec && confirm(`Are you sure you want to permanently delete "${rec.serviceName}"?`)) {
+                activeVault.records = activeVault.records.filter(r => r.id !== id);
+                saveVaultToFile();
+                renderVaultCards();
+                showToast(`Deleted "${rec.serviceName}".`, 'warning');
+            }
+        }
+
+        // Bridge renderVaultTable to renderVaultCards
+        const origRenderTable = renderVaultTable;
+        renderVaultTable = function() {
+            renderVaultCards();
+            updateStats();
+        };
 
         function unlockSuccess() {
             isVaultUnlocked = true;

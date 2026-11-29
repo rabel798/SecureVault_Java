@@ -9,19 +9,24 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.table.AbstractTableModel;
-import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.awt.datatransfer.StringSelection;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.io.File;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Apple-Themed Operational Dashboard with Lando Norris Kinetic Telemetry.
+ * Modern Vault Dashboard matching the Bitwarden / Mobile Vault specification.
+ * Features:
+ *  - "Vault" title with item count indicator
+ *  - Rounded search bar with slider filter action
+ *  - Collapsible Favorites and All Items sections
+ *  - Clean item cards with brand icons, external link trigger, copy action, and 3-dots popup menu
+ *  - Floating Action Button (FAB) for adding new credentials
  */
 public class DashboardFrame extends JFrame {
 
@@ -29,398 +34,609 @@ public class DashboardFrame extends JFrame {
     private final FileStorageHandler.VaultSession session;
     private final VaultData vaultData;
 
+    private JLabel itemCountLabel;
     private JTextField searchField;
-    private JTable table;
-    private VaultTableModel tableModel;
-
-    private JLabel statTotal;
-    private JLabel statEntropy;
-    private JLabel statHealth;
-    private JLabel statSize;
+    private JPanel cardsContainer;
+    private JScrollPane scrollPane;
 
     private String currentCategoryFilter = "All";
-    private final SetRevealed revealedPasswords = new SetRevealed();
-
-    private static class SetRevealed {
-        private final java.util.Set<String> set = new java.util.HashSet<>();
-        public boolean isRevealed(String id) { return set.contains(id); }
-        public void toggle(String id) {
-            if (set.contains(id)) set.remove(id);
-            else set.add(id);
-        }
-    }
+    private boolean favoritesExpanded = true;
+    private String searchQuery = "";
 
     public DashboardFrame(File vaultFile, FileStorageHandler.VaultSession session) {
-        super("SecureVault — Apple Keychain Edition (UCS553 Mini Project)");
+        super("Vault — SecureVault Mobile Edition");
         this.vaultFile = vaultFile;
         this.session = session;
         this.vaultData = session.vaultData;
 
         initComponents();
-        setSize(1140, 720);
-        setMinimumSize(new Dimension(900, 560));
+        setSize(460, 780);
+        setMinimumSize(new Dimension(380, 600));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-        addWindowListener(new WindowAdapter() {
+        addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
-            public void windowClosing(WindowEvent e) {
+            public void windowClosing(java.awt.event.WindowEvent e) {
                 performLockAndExit();
             }
         });
     }
 
     private void initComponents() {
-        getContentPane().setBackground(ModernTheme.APPLE_BG);
+        // Deep Obsidian Navy matching user's image: #0B111D
+        final Color BG_COLOR = new Color(11, 17, 29);
+        getContentPane().setBackground(BG_COLOR);
         setLayout(new BorderLayout());
 
-        // ---------------- TOP APP BAR (Frosted macOS Header) ----------------
-        JPanel topBar = new JPanel(new BorderLayout(16, 0)) {
+        // Master layered pane to support the floating action button (FAB)
+        JLayeredPane layeredPane = new JLayeredPane();
+        layeredPane.setLayout(null);
+
+        // Main content container
+        JPanel contentPanel = new JPanel(new BorderLayout());
+        contentPanel.setBackground(BG_COLOR);
+        contentPanel.setBounds(0, 0, 444, 740);
+
+        // ---------------- HEADER & SEARCH BAR ----------------
+        JPanel topHeader = new JPanel();
+        topHeader.setLayout(new BoxLayout(topHeader, BoxLayout.Y_AXIS));
+        topHeader.setBackground(BG_COLOR);
+        topHeader.setBorder(new EmptyBorder(18, 20, 10, 20));
+
+        // Top Row: "Vault" + "X items"
+        JPanel titleRow = new JPanel(new BorderLayout());
+        titleRow.setOpaque(false);
+
+        JLabel titleLabel = new JLabel("Vault");
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        titleLabel.setForeground(Color.WHITE);
+
+        int totalCount = vaultData.getRecords().size();
+        itemCountLabel = new JLabel(totalCount + " items");
+        itemCountLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        itemCountLabel.setForeground(new Color(139, 155, 180));
+
+        titleRow.add(titleLabel, BorderLayout.WEST);
+        titleRow.add(itemCountLabel, BorderLayout.EAST);
+        topHeader.add(titleRow);
+        topHeader.add(Box.createVerticalStrut(14));
+
+        // Search + Filter Row
+        JPanel searchRow = new JPanel(new BorderLayout(10, 0));
+        searchRow.setOpaque(false);
+
+        // Custom Search Input Box
+        JPanel searchBox = new JPanel(new BorderLayout(8, 0)) {
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(ModernTheme.APPLE_SURFACE);
-                g2.fillRect(0, 0, getWidth(), getHeight());
-
-                // Bottom 1px Apple border line
-                g2.setColor(ModernTheme.APPLE_BORDER);
-                g2.drawLine(0, getHeight() - 1, getWidth(), getHeight() - 1);
+                g2.setColor(new Color(18, 26, 42)); // Search background
+                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 12, 12));
+                g2.setColor(new Color(30, 42, 62)); // Border
+                g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 1, getHeight() - 1, 12, 12));
                 g2.dispose();
                 super.paintComponent(g);
             }
         };
-        topBar.setOpaque(false);
-        topBar.setBorder(new EmptyBorder(12, 24, 12, 24));
-
-        // Brand + Pulsing Telemetry Badge
-        JPanel brandPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        brandPanel.setOpaque(false);
-
-        JLabel brandTitle = new JLabel("SecureVault");
-        brandTitle.setFont(ModernTheme.FONT_BRAND);
-        brandTitle.setForeground(ModernTheme.TEXT_PRIMARY);
-
-        JComponent statusBadge = ModernTheme.createPulsingStatusBadge("AEAD ENCRYPTED • AES-256-GCM", ModernTheme.APPLE_GREEN);
-
-        brandPanel.add(brandTitle);
-        brandPanel.add(statusBadge);
-        topBar.add(brandPanel, BorderLayout.WEST);
-
-        // Center Search Bar (Apple macOS Spotlight Style)
-        JPanel searchPanel = new JPanel(new BorderLayout(8, 0));
-        searchPanel.setOpaque(false);
-        searchPanel.setBorder(new EmptyBorder(2, 20, 2, 20));
+        searchBox.setOpaque(false);
+        searchBox.setBorder(new EmptyBorder(8, 12, 8, 12));
+        searchBox.setPreferredSize(new Dimension(320, 42));
 
         JLabel searchIcon = new JLabel("🔍");
-        searchIcon.setFont(ModernTheme.FONT_BODY);
-        searchIcon.setForeground(ModernTheme.TEXT_MUTED);
+        searchIcon.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 13));
+        searchIcon.setForeground(new Color(139, 155, 180));
 
-        searchField = ModernTheme.createAppleTextField(18);
-        searchField.setToolTipText("Filter credentials in real time...");
+        searchField = new JTextField();
+        searchField.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        searchField.setForeground(Color.WHITE);
+        searchField.setCaretColor(new Color(96, 165, 250));
+        searchField.setOpaque(false);
+        searchField.setBorder(null);
+        searchField.setToolTipText("Search credentials...");
         searchField.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { applyFilters(); }
-            public void removeUpdate(DocumentEvent e) { applyFilters(); }
-            public void changedUpdate(DocumentEvent e) { applyFilters(); }
+            public void insertUpdate(DocumentEvent e) { updateSearch(); }
+            public void removeUpdate(DocumentEvent e) { updateSearch(); }
+            public void changedUpdate(DocumentEvent e) { updateSearch(); }
         });
 
-        searchPanel.add(searchIcon, BorderLayout.WEST);
-        searchPanel.add(searchField, BorderLayout.CENTER);
-        topBar.add(searchPanel, BorderLayout.CENTER);
+        searchBox.add(searchIcon, BorderLayout.WEST);
+        searchBox.add(searchField, BorderLayout.CENTER);
+        searchRow.add(searchBox, BorderLayout.CENTER);
 
-        // Top Right Action Buttons (Apple Animated Buttons)
-        JPanel actionsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        actionsPanel.setOpaque(false);
-
-        JButton addBtn = ModernTheme.createAnimatedButton(
-            "+ Add Account",
-            ModernTheme.APPLE_BLUE,
-            ModernTheme.APPLE_BLUE_BRIGHT,
-            Color.WHITE,
-            8
-        );
-        addBtn.addActionListener(e -> openAddDialog());
-
-        JButton auditBtn = ModernTheme.createAnimatedButton(
-            "Security Audit",
-            ModernTheme.APPLE_SURFACE_LIGHT,
-            new Color(40, 40, 52),
-            ModernTheme.TEXT_PRIMARY,
-            8
-        );
-        auditBtn.addActionListener(e -> new SecurityAuditDialog(this, vaultData).setVisible(true));
-
-        JButton tamperBtn = ModernTheme.createAnimatedButton(
-            "Test Bit Tampering",
-            ModernTheme.APPLE_SURFACE_LIGHT,
-            new Color(40, 40, 52),
-            ModernTheme.APPLE_AMBER,
-            8
-        );
-        tamperBtn.addActionListener(e -> new TamperTestDialog(this, vaultFile, session).setVisible(true));
-
-        JButton lockBtn = ModernTheme.createAnimatedButton(
-            "Lock",
-            ModernTheme.APPLE_SURFACE_LIGHT,
-            new Color(40, 40, 52),
-            ModernTheme.TEXT_MUTED,
-            8
-        );
-        lockBtn.addActionListener(e -> performLockAndExit());
-
-        actionsPanel.add(addBtn);
-        actionsPanel.add(auditBtn);
-        actionsPanel.add(tamperBtn);
-        actionsPanel.add(lockBtn);
-        topBar.add(actionsPanel, BorderLayout.EAST);
-
-        add(topBar, BorderLayout.NORTH);
-
-        // ---------------- MAIN CONTENT ----------------
-        JPanel centerPanel = new JPanel(new BorderLayout(0, 16));
-        centerPanel.setOpaque(false);
-        centerPanel.setBorder(new EmptyBorder(18, 24, 18, 24));
-
-        // Telemetry Metrics Grid (Lando Norris Motorsport Telemetry Card Style)
-        JPanel metricsPanel = new JPanel(new GridLayout(1, 4, 16, 0));
-        metricsPanel.setOpaque(false);
-
-        statTotal = new JLabel("0");
-        statEntropy = new JLabel("0.0 b");
-        statHealth = new JLabel("100%");
-        statSize = new JLabel(formatFileSize(vaultFile.length()));
-
-        metricsPanel.add(createTelemetryCard("TOTAL VAULT ASSETS", statTotal, ModernTheme.TEXT_PRIMARY, "Active monitored records"));
-        metricsPanel.add(createTelemetryCard("CRYPTOGRAPHIC ENTROPY", statEntropy, ModernTheme.APPLE_CYAN, "Mean Shannon strength"));
-        metricsPanel.add(createTelemetryCard("INTEGRITY HEALTH SCORE", statHealth, ModernTheme.APPLE_GREEN, "AEAD verified status"));
-        metricsPanel.add(createTelemetryCard("CONTAINER ON DISK", statSize, ModernTheme.TEXT_MUTED, "vault.dat binary size"));
-
-        centerPanel.add(metricsPanel, BorderLayout.NORTH);
-
-        // Apple Segmented Category Control
-        JPanel catPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        catPanel.setOpaque(false);
-
-        String[] categories = new String[]{"All", "Academic", "Enterprise", "Finance", "Personal"};
-        ButtonGroup catGroup = new ButtonGroup();
-        for (String cat : categories) {
-            JToggleButton btn = new JToggleButton(cat, "All".equals(cat)) {
-                @Override
-                protected void paintComponent(Graphics g) {
-                    Graphics2D g2 = (Graphics2D) g.create();
-                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-                    int w = getWidth();
-                    int h = getHeight();
-
-                    if (isSelected()) {
-                        // Apple Active Pill (Signature Blue Gradient)
-                        GradientPaint gp = new GradientPaint(0, 0, ModernTheme.APPLE_BLUE_BRIGHT, 0, h, ModernTheme.APPLE_BLUE);
-                        g2.setPaint(gp);
-                        g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 14, 14));
-                        g2.setColor(new Color(255, 255, 255, 60));
-                        g2.setStroke(new BasicStroke(1.0f));
-                        g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1, h - 1, 14, 14));
-                    } else {
-                        // Inactive Glass Pill
-                        g2.setColor(ModernTheme.APPLE_SURFACE);
-                        g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 14, 14));
-                        g2.setColor(ModernTheme.APPLE_BORDER);
-                        g2.setStroke(new BasicStroke(1.0f));
-                        g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1, h - 1, 14, 14));
-                    }
-
-                    g2.setFont(ModernTheme.FONT_BODY_BOLD);
-                    g2.setColor(isSelected() ? Color.WHITE : ModernTheme.TEXT_MUTED);
-                    FontMetrics fm = g2.getFontMetrics();
-                    int tx = (w - fm.stringWidth(getText())) / 2;
-                    int ty = (h - fm.getHeight()) / 2 + fm.getAscent();
-                    g2.drawString(getText(), tx, ty);
-                    g2.dispose();
-                }
-            };
-            btn.setFont(ModernTheme.FONT_BODY_BOLD);
-            btn.setFocusPainted(false);
-            btn.setBorder(new EmptyBorder(7, 16, 7, 16));
-            btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            btn.addActionListener(e -> {
-                currentCategoryFilter = cat;
-                applyFilters();
-            });
-            catGroup.add(btn);
-            catPanel.add(btn);
-        }
-
-        // Table Setup
-        tableModel = new VaultTableModel();
-        table = new JTable(tableModel);
-        table.setBackground(ModernTheme.APPLE_SURFACE);
-        table.setForeground(ModernTheme.TEXT_PRIMARY);
-        table.setFont(ModernTheme.FONT_BODY);
-        table.setRowHeight(46);
-        table.setGridColor(ModernTheme.APPLE_BORDER);
-        table.setShowGrid(true);
-        table.setSelectionBackground(ModernTheme.APPLE_SURFACE_LIGHT);
-        table.setSelectionForeground(ModernTheme.TEXT_PRIMARY);
-
-        table.getTableHeader().setBackground(ModernTheme.APPLE_SURFACE_LIGHT);
-        table.getTableHeader().setForeground(ModernTheme.TEXT_MUTED);
-        table.getTableHeader().setFont(ModernTheme.FONT_MICRO);
-        table.getTableHeader().setPreferredSize(new Dimension(100, 36));
-
-        // Column Widths
-        table.getColumnModel().getColumn(0).setPreferredWidth(190); // Service
-        table.getColumnModel().getColumn(1).setPreferredWidth(190); // Username
-        table.getColumnModel().getColumn(2).setPreferredWidth(110); // Category
-        table.getColumnModel().getColumn(3).setPreferredWidth(210); // Password
-        table.getColumnModel().getColumn(4).setPreferredWidth(140); // Entropy
-        table.getColumnModel().getColumn(5).setPreferredWidth(130); // Actions
-
-        table.getColumnModel().getColumn(0).setCellRenderer(new ServiceCellRenderer());
-        table.getColumnModel().getColumn(2).setCellRenderer(new CategoryCellRenderer());
-        table.getColumnModel().getColumn(3).setCellRenderer(new PasswordCellRenderer());
-        table.getColumnModel().getColumn(4).setCellRenderer(new EntropyCellRenderer());
-        table.getColumnModel().getColumn(5).setCellRenderer(new ActionsCellRenderer());
-
-        // Mouse Action Handler
-        table.addMouseListener(new java.awt.event.MouseAdapter() {
+        // Sliders Filter Button on the right (Icon: 🎛️)
+        JButton filterBtn = new JButton() {
             @Override
-            public void mouseClicked(java.awt.event.MouseEvent e) {
-                int row = table.rowAtPoint(e.getPoint());
-                int col = table.columnAtPoint(e.getPoint());
-                if (row >= 0 && row < tableModel.getFilteredList().size()) {
-                    AccountRecord rec = tableModel.getFilteredList().get(row);
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = getWidth();
+                int h = getHeight();
 
-                    if (col == 3) {
-                        int xInCol = e.getX() - table.getCellRect(row, col, false).x;
-                        if (xInCol > 140) {
-                            revealedPasswords.toggle(rec.getId());
-                            tableModel.fireTableRowsUpdated(row, row);
-                        } else if (xInCol > 80) {
-                            copyToClipboard(rec.getPassword());
-                        }
-                    } else if (col == 5) {
-                        int xInCol = e.getX() - table.getCellRect(row, col, false).x;
-                        if (xInCol < 60) {
-                            openEditDialog(rec);
-                        } else {
-                            deleteRecord(rec);
-                        }
-                    }
-                }
+                // Sliders Glyph
+                g2.setColor(new Color(170, 185, 205));
+                g2.setStroke(new BasicStroke(2.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+
+                // Slider 1
+                g2.drawLine(10, 12, 30, 12);
+                g2.drawLine(16, 8, 16, 16);
+
+                // Slider 2
+                g2.drawLine(10, 20, 30, 20);
+                g2.drawLine(24, 16, 24, 24);
+
+                // Slider 3
+                g2.drawLine(10, 28, 30, 28);
+                g2.drawLine(14, 24, 14, 32);
+
+                g2.dispose();
+            }
+        };
+        filterBtn.setPreferredSize(new Dimension(40, 40));
+        filterBtn.setOpaque(false);
+        filterBtn.setContentAreaFilled(false);
+        filterBtn.setBorderPainted(false);
+        filterBtn.setFocusPainted(false);
+        filterBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        filterBtn.addActionListener(e -> showFilterMenu(filterBtn));
+        searchRow.add(filterBtn, BorderLayout.EAST);
+
+        topHeader.add(searchRow);
+        contentPanel.add(topHeader, BorderLayout.NORTH);
+
+        // ---------------- SCROLLABLE CARDS LIST ----------------
+        cardsContainer = new JPanel();
+        cardsContainer.setLayout(new BoxLayout(cardsContainer, BoxLayout.Y_AXIS));
+        cardsContainer.setBackground(BG_COLOR);
+        cardsContainer.setBorder(new EmptyBorder(4, 20, 80, 20)); // Extra bottom space for FAB
+
+        scrollPane = new JScrollPane(cardsContainer);
+        scrollPane.setBackground(BG_COLOR);
+        scrollPane.getViewport().setBackground(BG_COLOR);
+        scrollPane.setBorder(null);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.getVerticalScrollBar().setPreferredSize(new Dimension(6, 0));
+        scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+
+        contentPanel.add(scrollPane, BorderLayout.CENTER);
+        layeredPane.add(contentPanel, Integer.valueOf(0));
+
+        // ---------------- FLOATING ACTION BUTTON (FAB) ----------------
+        // Light blue circular + button matching bottom right in screenshot
+        JButton fabButton = new JButton("+") {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int size = Math.min(getWidth(), getHeight());
+
+                // Sky blue fill (#70B5F9)
+                Color fabColor = getModel().isPressed() ? new Color(74, 144, 226) : (getModel().isRollover() ? new Color(130, 190, 255) : new Color(112, 181, 249));
+                g2.setColor(fabColor);
+                g2.fillOval(0, 0, size, size);
+
+                // Black + icon
+                g2.setColor(new Color(15, 23, 42));
+                g2.setStroke(new BasicStroke(3.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                int cx = size / 2;
+                int cy = size / 2;
+                int arm = 11;
+                g2.drawLine(cx - arm, cy, cx + arm, cy);
+                g2.drawLine(cx, cy - arm, cx, cy + arm);
+                g2.dispose();
+            }
+        };
+        fabButton.setBounds(345, 620, 56, 56);
+        fabButton.setOpaque(false);
+        fabButton.setContentAreaFilled(false);
+        fabButton.setBorderPainted(false);
+        fabButton.setFocusPainted(false);
+        fabButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        fabButton.addActionListener(e -> openAddDialog());
+        layeredPane.add(fabButton, Integer.valueOf(1));
+
+        // Window resize listener to keep contentPanel and FAB pinned
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                int w = getContentPane().getWidth();
+                int h = getContentPane().getHeight();
+                contentPanel.setBounds(0, 0, w, h);
+                fabButton.setBounds(w - 76, h - 84, 56, 56);
             }
         });
 
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.getViewport().setBackground(ModernTheme.APPLE_SURFACE);
-        scrollPane.setBorder(BorderFactory.createLineBorder(ModernTheme.APPLE_BORDER, 1));
+        add(layeredPane, BorderLayout.CENTER);
 
-        JPanel tableContainer = new JPanel(new BorderLayout(0, 10));
-        tableContainer.setOpaque(false);
-        tableContainer.add(catPanel, BorderLayout.NORTH);
-        tableContainer.add(scrollPane, BorderLayout.CENTER);
-
-        centerPanel.add(tableContainer, BorderLayout.CENTER);
-        add(centerPanel, BorderLayout.CENTER);
-
-        // ---------------- STATUS BAR (Bottom Telemetry Strip) ----------------
-        JPanel statusBar = new JPanel(new BorderLayout());
-        statusBar.setBackground(ModernTheme.APPLE_BG);
-        statusBar.setBorder(new EmptyBorder(8, 24, 8, 24));
-
-        JLabel statusLeft = new JLabel("⚡ Zero-Knowledge Architecture | PBKDF2 (600,000 rounds) | AES-256-GCM AEAD | Atomic Two-Phase Commit");
-        statusLeft.setFont(ModernTheme.FONT_MICRO);
-        statusLeft.setForeground(ModernTheme.TEXT_MUTED);
-
-        JLabel statusRight = new JLabel("Thapar Institute of Engineering & Technology");
-        statusRight.setFont(ModernTheme.FONT_MICRO);
-        statusRight.setForeground(ModernTheme.TEXT_DIM);
-
-        statusBar.add(statusLeft, BorderLayout.WEST);
-        statusBar.add(statusRight, BorderLayout.EAST);
-        add(statusBar, BorderLayout.SOUTH);
-
-        applyFilters();
+        // Initial render
+        renderCards();
     }
 
-    private JPanel createTelemetryCard(String title, JLabel valueLabel, Color valColor, String subtitle) {
-        JPanel card = ModernTheme.createGlassCard();
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+    private void updateSearch() {
+        searchQuery = searchField.getText().trim().toLowerCase();
+        renderCards();
+    }
 
-        JLabel lblTitle = new JLabel(title);
-        lblTitle.setFont(ModernTheme.FONT_MICRO);
-        lblTitle.setForeground(ModernTheme.TEXT_MUTED);
-        lblTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+    private void renderCards() {
+        cardsContainer.removeAll();
 
-        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        valueLabel.setForeground(valColor);
-        valueLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        List<AccountRecord> allRecords = vaultData.getRecords();
+        List<AccountRecord> favorites = new ArrayList<>();
+        List<AccountRecord> others = new ArrayList<>();
 
-        JLabel lblSub = new JLabel(subtitle);
-        lblSub.setFont(ModernTheme.FONT_MICRO);
-        lblSub.setForeground(ModernTheme.TEXT_DIM);
-        lblSub.setAlignmentX(Component.LEFT_ALIGNMENT);
+        for (AccountRecord r : allRecords) {
+            boolean matchesCat = "All".equals(currentCategoryFilter) || currentCategoryFilter.equalsIgnoreCase(r.getCategory());
+            boolean matchesSearch = searchQuery.isEmpty() ||
+                (r.getServiceName() != null && r.getServiceName().toLowerCase().contains(searchQuery)) ||
+                (r.getUsername() != null && r.getUsername().toLowerCase().contains(searchQuery)) ||
+                (r.getUrl() != null && r.getUrl().toLowerCase().contains(searchQuery));
 
-        card.add(lblTitle);
-        card.add(Box.createVerticalStrut(4));
-        card.add(valueLabel);
-        card.add(Box.createVerticalStrut(2));
-        card.add(lblSub);
+            if (matchesCat && matchesSearch) {
+                if (r.isFavorite()) {
+                    favorites.add(r);
+                } else {
+                    others.add(r);
+                }
+            }
+        }
+
+        itemCountLabel.setText(allRecords.size() + " items");
+
+        // Favorites Section Header (only if favorites exist)
+        if (!favorites.isEmpty()) {
+            JPanel favHeader = createSectionHeader("Favorites", favorites.size(), favoritesExpanded, () -> {
+                favoritesExpanded = !favoritesExpanded;
+                renderCards();
+            });
+            cardsContainer.add(favHeader);
+            cardsContainer.add(Box.createVerticalStrut(8));
+
+            if (favoritesExpanded) {
+                for (AccountRecord r : favorites) {
+                    cardsContainer.add(createItemCard(r));
+                    cardsContainer.add(Box.createVerticalStrut(10));
+                }
+            }
+            cardsContainer.add(Box.createVerticalStrut(12));
+        }
+
+        // Other Items Section Header
+        if (!others.isEmpty()) {
+            if (!favorites.isEmpty()) {
+                JPanel otherHeader = createSectionHeader("All Items", others.size(), true, null);
+                cardsContainer.add(otherHeader);
+                cardsContainer.add(Box.createVerticalStrut(8));
+            }
+            for (AccountRecord r : others) {
+                cardsContainer.add(createItemCard(r));
+                cardsContainer.add(Box.createVerticalStrut(10));
+            }
+        }
+
+        if (favorites.isEmpty() && others.isEmpty()) {
+            JPanel emptyPanel = new JPanel();
+            emptyPanel.setOpaque(false);
+            JLabel emptyLabel = new JLabel("No matching credentials found in vault.");
+            emptyLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+            emptyLabel.setForeground(new Color(139, 155, 180));
+            emptyPanel.add(emptyLabel);
+            cardsContainer.add(Box.createVerticalStrut(40));
+            cardsContainer.add(emptyPanel);
+        }
+
+        cardsContainer.revalidate();
+        cardsContainer.repaint();
+    }
+
+    /**
+     * Creates a section header matching "Favorites  9  ^" in the screenshot.
+     */
+    private JPanel createSectionHeader(String title, int count, boolean expanded, Runnable onToggle) {
+        JPanel p = new JPanel(new BorderLayout());
+        p.setOpaque(false);
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
+
+        JLabel titleLbl = new JLabel(title);
+        titleLbl.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        titleLbl.setForeground(new Color(230, 238, 248));
+
+        JPanel rightSide = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        rightSide.setOpaque(false);
+
+        JLabel countLbl = new JLabel(String.valueOf(count));
+        countLbl.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        countLbl.setForeground(new Color(139, 155, 180));
+
+        JLabel chevronLbl = new JLabel(expanded ? "^" : "v");
+        chevronLbl.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        chevronLbl.setForeground(new Color(139, 155, 180));
+
+        rightSide.add(countLbl);
+        rightSide.add(chevronLbl);
+
+        p.add(titleLbl, BorderLayout.WEST);
+        p.add(rightSide, BorderLayout.EAST);
+
+        if (onToggle != null) {
+            p.setCursor(new Cursor(Cursor.HAND_CURSOR));
+            p.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    onToggle.run();
+                }
+            });
+        }
+        return p;
+    }
+
+    /**
+     * Creates a single item card matching the screenshot:
+     * [Icon] Service Name / Username     [Link] [Copy] [3-Dots]
+     */
+    private JPanel createItemCard(AccountRecord record) {
+        final Color CARD_BG = new Color(17, 26, 41);
+        final Color CARD_HOVER = new Color(24, 35, 54);
+        final Color BORDER_COLOR = new Color(28, 39, 58);
+
+        JPanel card = new JPanel(new BorderLayout(14, 0)) {
+            private boolean hover = false;
+            {
+                addMouseListener(new MouseAdapter() {
+                    public void mouseEntered(MouseEvent e) { hover = true; repaint(); }
+                    public void mouseExited(MouseEvent e) { hover = false; repaint(); }
+                });
+            }
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = getWidth();
+                int h = getHeight();
+
+                g2.setColor(hover ? CARD_HOVER : CARD_BG);
+                g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 14, 14));
+
+                g2.setColor(hover ? new Color(42, 58, 82) : BORDER_COLOR);
+                g2.draw(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1, h - 1, 14, 14));
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        card.setOpaque(false);
+        card.setBorder(new EmptyBorder(12, 14, 12, 14));
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 66));
+        card.setPreferredSize(new Dimension(380, 66));
+
+        // 1. Left Icon Container
+        JComponent iconComp = createServiceIcon(record);
+        card.add(iconComp, BorderLayout.WEST);
+
+        // 2. Middle Text (Service Name + Username)
+        JPanel textPanel = new JPanel(new GridLayout(2, 1, 0, 2));
+        textPanel.setOpaque(false);
+
+        JLabel nameLabel = new JLabel(record.getServiceName() != null ? record.getServiceName() : "Untitled");
+        nameLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        nameLabel.setForeground(Color.WHITE);
+
+        String userDisplay = record.getUsername() != null && !record.getUsername().isEmpty() ? record.getUsername() : record.getUrl();
+        JLabel userLabel = new JLabel(userDisplay);
+        userLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        userLabel.setForeground(new Color(139, 155, 180));
+
+        textPanel.add(nameLabel);
+        textPanel.add(userLabel);
+        card.add(textPanel, BorderLayout.CENTER);
+
+        // 3. Right Action Icons: [Link] [Copy] [3-Dots]
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 14, 0));
+        actions.setOpaque(false);
+
+        // External Link Button (only if URL exists)
+        if (record.getUrl() != null && !record.getUrl().trim().isEmpty()) {
+            JButton linkBtn = createIconButton("↗", "Open URL in Browser");
+            linkBtn.addActionListener(e -> openUrlInBrowser(record.getUrl()));
+            actions.add(linkBtn);
+        }
+
+        // Copy Password Button (Overlapping squares icon ⧉)
+        JButton copyBtn = createIconButton("⧉", "Copy Password");
+        copyBtn.addActionListener(e -> copyToClipboard(record.getPassword()));
+        actions.add(copyBtn);
+
+        // Three Vertical Dots Menu Button (⋮)
+        JButton dotsBtn = createIconButton("⋮", "More Actions");
+        dotsBtn.addActionListener(e -> showContextMenu(dotsBtn, record));
+        actions.add(dotsBtn);
+
+        card.add(actions, BorderLayout.EAST);
         return card;
     }
 
-    private void applyFilters() {
-        String query = searchField.getText().trim().toLowerCase();
-        List<AccountRecord> filtered = new ArrayList<>();
+    /**
+     * Renders a brand or category icon badge on the left side of each card.
+     */
+    private JComponent createServiceIcon(AccountRecord record) {
+        String name = record.getServiceName() != null ? record.getServiceName().toLowerCase() : "";
+        final boolean isGithub = name.contains("github");
+        final boolean isAnnas = name.contains("anna");
+        final boolean isWifi = name.contains("wifi");
+        final boolean isLockwise = name.contains("lockwise") || name.contains("web");
 
-        for (AccountRecord r : vaultData.getRecords()) {
-            boolean catMatch = "All".equals(currentCategoryFilter) || currentCategoryFilter.equalsIgnoreCase(r.getCategory());
-            boolean searchMatch = query.isEmpty() ||
-                (r.getServiceName() != null && r.getServiceName().toLowerCase().contains(query)) ||
-                (r.getUsername() != null && r.getUsername().toLowerCase().contains(query)) ||
-                (r.getUrl() != null && r.getUrl().toLowerCase().contains(query));
-
-            if (catMatch && searchMatch) {
-                filtered.add(r);
+        return new JComponent() {
+            {
+                setPreferredSize(new Dimension(36, 36));
+                setMaximumSize(new Dimension(36, 36));
             }
-        }
 
-        tableModel.setFilteredList(filtered);
-        updateMetrics();
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                int size = 36;
+                if (isGithub) {
+                    // White rounded square with black GitHub cat
+                    g2.setColor(Color.WHITE);
+                    g2.fillRoundRect(0, 0, size, size, 8, 8);
+                    g2.setColor(Color.BLACK);
+                    g2.fillOval(8, 10, 20, 18);
+                    g2.setColor(Color.WHITE);
+                    g2.fillOval(12, 18, 5, 5);
+                    g2.fillOval(19, 18, 5, 5);
+                } else if (isAnnas) {
+                    // Black square with bold white 'A'
+                    g2.setColor(new Color(20, 20, 24));
+                    g2.fillRoundRect(0, 0, size, size, 8, 8);
+                    g2.setColor(Color.WHITE);
+                    g2.setFont(new Font("Segoe UI", Font.BOLD, 22));
+                    g2.drawString("A", 10, 26);
+                } else {
+                    // Modern dark slate glyph box with symbol
+                    g2.setColor(new Color(24, 34, 52));
+                    g2.fillRoundRect(0, 0, size, size, 8, 8);
+                    g2.setColor(new Color(139, 155, 180));
+
+                    if (isWifi) {
+                        g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 18));
+                        g2.drawString("📶", 8, 25);
+                    } else if (isLockwise) {
+                        g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 18));
+                        g2.drawString("🌐", 8, 25);
+                    } else {
+                        // Generic Document / Key symbol
+                        g2.setFont(new Font("Segoe UI Emoji", Font.PLAIN, 18));
+                        g2.drawString("📄", 8, 25);
+                    }
+                }
+                g2.dispose();
+            }
+        };
     }
 
-    private void updateMetrics() {
-        List<AccountRecord> records = vaultData.getRecords();
-        int total = records.size();
-        statTotal.setText(String.valueOf(total));
-        statSize.setText(formatFileSize(vaultFile.length()));
+    /**
+     * Creates a clean flat icon button with hover feedback.
+     */
+    private JButton createIconButton(String symbol, String tooltip) {
+        JButton btn = new JButton(symbol) {
+            private boolean hover = false;
+            {
+                addMouseListener(new MouseAdapter() {
+                    public void mouseEntered(MouseEvent e) { hover = true; repaint(); }
+                    public void mouseExited(MouseEvent e) { hover = false; repaint(); }
+                });
+            }
 
-        if (total == 0) {
-            statEntropy.setText("0.0 b");
-            statHealth.setText("100%");
-            return;
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+                if (hover) {
+                    g2.setColor(new Color(255, 255, 255, 20));
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 6, 6);
+                }
+
+                g2.setFont(getFont());
+                g2.setColor(hover ? Color.WHITE : new Color(170, 185, 205));
+                FontMetrics fm = g2.getFontMetrics();
+                int tx = (getWidth() - fm.stringWidth(getText())) / 2;
+                int ty = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+                g2.drawString(getText(), tx, ty);
+                g2.dispose();
+            }
+        };
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        btn.setPreferredSize(new Dimension(28, 28));
+        btn.setToolTipText(tooltip);
+        btn.setOpaque(false);
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return btn;
+    }
+
+    /**
+     * Opens the 3-dots popup menu (Edit, Delete, Copy Username, Toggle Favorite).
+     */
+    private void showContextMenu(Component invoker, AccountRecord record) {
+        JPopupMenu menu = new JPopupMenu();
+        menu.setBackground(new Color(20, 28, 44));
+        menu.setBorder(BorderFactory.createLineBorder(new Color(38, 52, 78), 1));
+
+        JMenuItem editItem = createMenuItem("✏  Edit Account");
+        editItem.addActionListener(e -> openEditDialog(record));
+
+        JMenuItem deleteItem = createMenuItem("🗑  Delete Account");
+        deleteItem.setForeground(new Color(248, 113, 113)); // Red text
+        deleteItem.addActionListener(e -> deleteRecord(record));
+
+        JMenuItem copyUserItem = createMenuItem("📋  Copy Username");
+        copyUserItem.addActionListener(e -> copyToClipboard(record.getUsername()));
+
+        JMenuItem favItem = createMenuItem(record.isFavorite() ? "★  Remove from Favorites" : "☆  Add to Favorites");
+        favItem.addActionListener(e -> {
+            record.setFavorite(!record.isFavorite());
+            persistVaultChanges();
+            renderCards();
+        });
+
+        menu.add(editItem);
+        menu.add(copyUserItem);
+        menu.add(favItem);
+        menu.addSeparator();
+        menu.add(deleteItem);
+
+        menu.show(invoker, 0, invoker.getHeight() + 4);
+    }
+
+    private JMenuItem createMenuItem(String text) {
+        JMenuItem item = new JMenuItem(text);
+        item.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        item.setForeground(Color.WHITE);
+        item.setBackground(new Color(20, 28, 44));
+        item.setBorder(new EmptyBorder(8, 16, 8, 16));
+        item.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return item;
+    }
+
+    /**
+     * Opens the sliders filter popup menu.
+     */
+    private void showFilterMenu(Component invoker) {
+        JPopupMenu menu = new JPopupMenu();
+        menu.setBackground(new Color(20, 28, 44));
+        menu.setBorder(BorderFactory.createLineBorder(new Color(38, 52, 78), 1));
+
+        String[] categories = {"All", "Academic", "Enterprise", "Finance", "Personal"};
+        for (String cat : categories) {
+            String check = cat.equals(currentCategoryFilter) ? "✓  " : "    ";
+            JMenuItem item = createMenuItem(check + cat);
+            item.addActionListener(e -> {
+                currentCategoryFilter = cat;
+                renderCards();
+            });
+            menu.add(item);
         }
 
-        double sumEntropy = 0;
-        int weakCount = 0;
-        java.util.Set<String> seen = new java.util.HashSet<>();
-        int reusedCount = 0;
+        menu.addSeparator();
 
-        for (AccountRecord r : records) {
-            double ent = EntropyCalculator.calculateEntropy(r.getPassword());
-            sumEntropy += ent;
-            if (ent < 60) weakCount++;
-            if (seen.contains(r.getPassword())) reusedCount++;
-            seen.add(r.getPassword());
-        }
+        JMenuItem auditItem = createMenuItem("🛡️  Security Health Audit");
+        auditItem.addActionListener(e -> new SecurityAuditDialog(this, vaultData).setVisible(true));
+        menu.add(auditItem);
 
-        double meanEntropy = sumEntropy / total;
-        statEntropy.setText(String.format("%.1f b", meanEntropy));
+        JMenuItem tamperItem = createMenuItem("⚠  Test Bit Tampering (AEAD)");
+        tamperItem.addActionListener(e -> new TamperTestDialog(this, vaultFile, session).setVisible(true));
+        menu.add(tamperItem);
 
-        int health = Math.max(10, Math.min(100, 100 - (weakCount * 20) - (reusedCount * 15)));
-        statHealth.setText(health + "%");
-        if (health >= 80) statHealth.setForeground(ModernTheme.APPLE_GREEN);
-        else if (health >= 50) statHealth.setForeground(ModernTheme.APPLE_AMBER);
-        else statHealth.setForeground(ModernTheme.APPLE_RED);
+        JMenuItem lockItem = createMenuItem("🔒  Lock Vault Session");
+        lockItem.addActionListener(e -> performLockAndExit());
+        menu.add(lockItem);
+
+        menu.show(invoker, invoker.getWidth() - 180, invoker.getHeight() + 4);
     }
 
     private void openAddDialog() {
@@ -429,7 +645,7 @@ public class DashboardFrame extends JFrame {
         if (dlg.isSaved()) {
             vaultData.addRecord(dlg.getRecord());
             persistVaultChanges();
-            applyFilters();
+            renderCards();
         }
     }
 
@@ -438,21 +654,38 @@ public class DashboardFrame extends JFrame {
         dlg.setVisible(true);
         if (dlg.isSaved()) {
             persistVaultChanges();
-            applyFilters();
+            renderCards();
         }
     }
 
     private void deleteRecord(AccountRecord record) {
         int confirm = JOptionPane.showConfirmDialog(this,
-            "Are you sure you want to permanently delete credential for: " + record.getServiceName() + "?",
+            "Are you sure you want to permanently delete: " + record.getServiceName() + "?",
             "Confirm Delete",
             JOptionPane.YES_NO_OPTION);
 
         if (confirm == JOptionPane.YES_OPTION) {
             vaultData.removeRecord(record.getId());
             persistVaultChanges();
-            applyFilters();
+            renderCards();
         }
+    }
+
+    private void openUrlInBrowser(String url) {
+        try {
+            if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                url = "https://" + url;
+            }
+            Desktop.getDesktop().browse(new URI(url));
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Could not open URL: " + e.getMessage(), "Error", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void copyToClipboard(String text) {
+        if (text == null) text = "";
+        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
+        JOptionPane.showMessageDialog(this, "Copied to clipboard securely!", "Clipboard", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void persistVaultChanges() {
@@ -463,128 +696,9 @@ public class DashboardFrame extends JFrame {
         }
     }
 
-    private void copyToClipboard(String text) {
-        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
-        JOptionPane.showMessageDialog(this, "Password copied to clipboard securely!", "Clipboard", JOptionPane.INFORMATION_MESSAGE);
-    }
-
     private void performLockAndExit() {
         persistVaultChanges();
         dispose();
         System.exit(0);
-    }
-
-    private String formatFileSize(long bytes) {
-        if (bytes < 1024) return bytes + " B";
-        return String.format("%.1f KB", bytes / 1024.0);
-    }
-
-    // ---------------- TABLE MODEL & RENDERERS ----------------
-    private class VaultTableModel extends AbstractTableModel {
-        private final String[] columns = {"SERVICE", "USERNAME / IDENTITY", "CATEGORY", "PASSPHRASE", "SHANNON ENTROPY", "ACTIONS"};
-        private List<AccountRecord> filteredList = new ArrayList<>();
-
-        public void setFilteredList(List<AccountRecord> list) {
-            this.filteredList = list;
-            fireTableDataChanged();
-        }
-
-        public List<AccountRecord> getFilteredList() { return filteredList; }
-
-        public int getRowCount() { return filteredList.size(); }
-        public int getColumnCount() { return columns.length; }
-        public String getColumnName(int col) { return columns[col]; }
-
-        public Object getValueAt(int row, int col) {
-            AccountRecord r = filteredList.get(row);
-            switch (col) {
-                case 0: return r.getServiceName();
-                case 1: return r.getUsername();
-                case 2: return r.getCategory();
-                case 3: return r;
-                case 4: return r.getPassword();
-                case 5: return "Edit  |  Delete";
-                default: return "";
-            }
-        }
-    }
-
-    private static class ServiceCellRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-            JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, "  🔑  " + value, isSelected, hasFocus, row, column);
-            lbl.setFont(ModernTheme.FONT_BODY_BOLD);
-            lbl.setForeground(ModernTheme.TEXT_PRIMARY);
-            return lbl;
-        }
-    }
-
-    private static class CategoryCellRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-            JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-            lbl.setHorizontalAlignment(SwingConstants.CENTER);
-            lbl.setFont(ModernTheme.FONT_MICRO);
-
-            String cat = String.valueOf(value);
-            if ("Academic".equalsIgnoreCase(cat)) {
-                lbl.setForeground(ModernTheme.APPLE_BLUE_BRIGHT);
-            } else if ("Enterprise".equalsIgnoreCase(cat)) {
-                lbl.setForeground(ModernTheme.APPLE_PURPLE);
-            } else if ("Finance".equalsIgnoreCase(cat)) {
-                lbl.setForeground(ModernTheme.APPLE_GREEN);
-            } else {
-                lbl.setForeground(ModernTheme.APPLE_AMBER);
-            }
-            return lbl;
-        }
-    }
-
-    private class PasswordCellRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-            if (value instanceof AccountRecord) {
-                AccountRecord r = (AccountRecord) value;
-                boolean rev = revealedPasswords.isRevealed(r.getId());
-
-                String display = rev ? r.getPassword() : "••••••••••••";
-                String actionIcons = "   [📋 Copy]  " + (rev ? "[Hide]" : "[👁 Reveal]");
-
-                JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, display + actionIcons, isSelected, hasFocus, row, column);
-                lbl.setFont(ModernTheme.FONT_MONO);
-                lbl.setForeground(rev ? ModernTheme.TEXT_PRIMARY : ModernTheme.TEXT_MUTED);
-                return lbl;
-            }
-            return super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-        }
-    }
-
-    private static class EntropyCellRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-            String pwd = String.valueOf(value);
-            EntropyCalculator.StrengthResult res = EntropyCalculator.evaluate(pwd);
-
-            JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, String.format("%.1f b • %s", res.entropyBits, res.rating), isSelected, hasFocus, row, column);
-            lbl.setFont(ModernTheme.FONT_MICRO);
-            lbl.setHorizontalAlignment(SwingConstants.CENTER);
-
-            if (res.entropyBits >= 80) lbl.setForeground(ModernTheme.APPLE_GREEN);
-            else if (res.entropyBits >= 50) lbl.setForeground(ModernTheme.APPLE_AMBER);
-            else lbl.setForeground(ModernTheme.APPLE_RED);
-
-            return lbl;
-        }
-    }
-
-    private static class ActionsCellRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-            JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, "[ ✏ Edit ]   [ 🗑 Delete ]", isSelected, hasFocus, row, column);
-            lbl.setFont(ModernTheme.FONT_MICRO);
-            lbl.setHorizontalAlignment(SwingConstants.CENTER);
-            lbl.setForeground(ModernTheme.APPLE_BLUE_BRIGHT);
-            return lbl;
-        }
     }
 }

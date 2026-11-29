@@ -11,7 +11,7 @@ import java.io.File;
 
 /**
  * Utility to capture pixel-perfect, native Java Swing window screenshots
- * for inclusion in the UCS553 Mini Project Report.
+ * matching the user's mobile-card layout specification.
  */
 public class CaptureScreenshots {
 
@@ -29,32 +29,32 @@ public class CaptureScreenshots {
         // 1. Capture Login Window
         LoginDialog loginDlg = new LoginDialog(null, vaultFile);
         loginDlg.pack();
-        loginDlg.setSize(480, 520);
-        saveComponentImage(loginDlg.getContentPane(), "app_screen_login.png", 480, 520);
+        loginDlg.setSize(480, 560);
+        saveComponentImage(loginDlg.getContentPane(), "app_screen_login.png", 480, 560);
         loginDlg.dispose();
         System.out.println("Captured app_screen_login.png");
 
-        // 2. Capture Dashboard Window
+        // 2. Capture Dashboard Window (Mobile-Card Layout)
         DashboardFrame dashboard = new DashboardFrame(vaultFile, session);
         dashboard.pack();
-        dashboard.setSize(1080, 680);
-        saveComponentImage(dashboard.getContentPane(), "app_screen_dashboard.png", 1080, 680);
+        dashboard.setSize(460, 780);
+        saveComponentImage(dashboard.getContentPane(), "app_screen_dashboard.png", 460, 780);
         System.out.println("Captured app_screen_dashboard.png");
 
         // 3. Capture Add / CSPRNG Modal
         AccountRecord sampleRecord = session.vaultData.getRecords().get(0);
         AddEditDialog addDlg = new AddEditDialog(null, sampleRecord);
         addDlg.pack();
-        addDlg.setSize(580, 720);
-        saveComponentImage(addDlg.getContentPane(), "app_screen_add_modal.png", 580, 720);
+        addDlg.setSize(540, 720);
+        saveComponentImage(addDlg.getContentPane(), "app_screen_add_modal.png", 540, 720);
         addDlg.dispose();
         System.out.println("Captured app_screen_add_modal.png");
 
         // 4. Capture Tamper / Security Dialog
         TamperTestDialog tamperDlg = new TamperTestDialog(null, vaultFile, session);
         tamperDlg.pack();
-        tamperDlg.setSize(600, 500);
-        saveComponentImage(tamperDlg.getContentPane(), "app_screen_error_dialog.png", 600, 500);
+        tamperDlg.setSize(580, 500);
+        saveComponentImage(tamperDlg.getContentPane(), "app_screen_error_dialog.png", 580, 500);
         tamperDlg.dispose();
         System.out.println("Captured app_screen_error_dialog.png");
 

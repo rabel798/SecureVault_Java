@@ -12,6 +12,54 @@ const SEED_DATA = {
     records: [
         {
             id: '1',
+            serviceName: 'annas-archive',
+            username: 'annas-archive.org',
+            password: 'Anna$Archive2026!Key#9',
+            url: 'https://annas-archive.org',
+            category: 'Academic',
+            notes: 'Open Library Repository',
+            favorite: true,
+            createdAt: Date.now() - 86400000 * 7,
+            lastModifiedAt: Date.now() - 86400000 * 7
+        },
+        {
+            id: '2',
+            serviceName: 'GitHub',
+            username: 'rahul-dev',
+            password: 'ghp_SecureDevPass2026!Token',
+            url: 'https://github.com',
+            category: 'Enterprise',
+            notes: 'GitHub Repositories',
+            favorite: true,
+            createdAt: Date.now() - 86400000 * 5,
+            lastModifiedAt: Date.now() - 86400000 * 5
+        },
+        {
+            id: '3',
+            serviceName: 'lockwise',
+            username: 'lockwise.sync@domain.com',
+            password: 'Lckw!se#Vault2026@Pass',
+            url: 'https://lockwise.firefox.com',
+            category: 'Personal',
+            notes: 'Sync Endpoint',
+            favorite: true,
+            createdAt: Date.now() - 86400000 * 4,
+            lastModifiedAt: Date.now() - 86400000 * 4
+        },
+        {
+            id: '4',
+            serviceName: 'wifi',
+            username: 'Campus_TIET_Secure_5G',
+            password: 'W!fi#ThaparHostel2026',
+            url: '',
+            category: 'Personal',
+            notes: 'Hostel High-Speed Wi-Fi',
+            favorite: true,
+            createdAt: Date.now() - 86400000 * 3,
+            lastModifiedAt: Date.now() - 86400000 * 3
+        },
+        {
+            id: '5',
             serviceName: 'Thapar Webkiosk',
             username: '1024170067',
             password: 'Wk$2026!ThaparPortal#9',
@@ -19,86 +67,67 @@ const SEED_DATA = {
             category: 'Academic',
             notes: 'Semester 5 Course Registration Portal',
             favorite: true,
-            createdAt: Date.now() - 86400000 * 3,
-            lastModifiedAt: Date.now() - 86400000 * 3
+            createdAt: Date.now() - 86400000 * 2,
+            lastModifiedAt: Date.now() - 86400000 * 2
         },
         {
-            id: '2',
+            id: '6',
             serviceName: 'Thapar Google Workspace',
             username: 'rahul@thapar.edu',
             password: 'Google#Thapar2026!Key',
             url: 'https://accounts.google.com',
             category: 'Academic',
             notes: 'Student Institutional Email',
-            favorite: true,
+            favorite: false,
             createdAt: Date.now() - 86400000 * 2,
             lastModifiedAt: Date.now() - 86400000 * 2
         },
         {
-            id: '3',
-            serviceName: 'GitHub Enterprise',
-            username: 'rahul-dev',
-            password: 'ghp_SecureDevPass2026!Token',
-            url: 'https://github.com',
-            category: 'Enterprise',
-            notes: 'TIET Computer Engineering Repositories',
-            favorite: false,
-            createdAt: Date.now() - 86400000 * 5,
-            lastModifiedAt: Date.now() - 86400000 * 1
-        },
-        {
-            id: '4',
-            serviceName: 'State Bank of India',
-            username: 'rahul_tiet',
-            password: 'SBI$NetBank#99Secure2026',
-            url: 'https://www.onlinesbi.sbi',
+            id: '7',
+            serviceName: 'SBI NetBanking',
+            username: 'rahul_sbi',
+            password: 'Sbi#2026SecureBanking$',
+            url: 'https://onlinesbi.sbi',
             category: 'Finance',
-            notes: 'Educational fee portal banking account',
+            notes: 'Primary Bank Savings Account',
             favorite: false,
-            createdAt: Date.now() - 86400000 * 10,
-            lastModifiedAt: Date.now() - 86400000 * 4
+            createdAt: Date.now() - 86400000 * 1,
+            lastModifiedAt: Date.now() - 86400000 * 1
         }
     ]
 };
 
-function createInitialVault() {
-    console.log('Deriving 256-bit AES key via PBKDF2 with HMAC-SHA256 (600,000 iterations)...');
+function seedVault() {
     const salt = crypto.randomBytes(16);
-    const key = crypto.pbkdf2Sync(MASTER_PASSWORD, salt, DEFAULT_ITERATIONS, 32, 'sha256');
+    const iv = crypto.randomBytes(12);
 
-    console.log('Encrypting JSON payload with AES-256-GCM...');
-    const iv = crypto.randomBytes(12); // 96-bit IV
-    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-    
-    const plaintext = Buffer.from(JSON.stringify(SEED_DATA), 'utf-8');
-    const ciphertext = Buffer.concat([cipher.update(plaintext), cipher.final()]);
-    const authTag = cipher.getAuthTag(); // 16 bytes (128-bit) tag
+    const derivedKey = crypto.pbkdf2Sync(
+        MASTER_PASSWORD,
+        salt,
+        DEFAULT_ITERATIONS,
+        32,
+        'sha256'
+    );
 
-    // Append auth tag to ciphertext (standard GCM format expected by Web Crypto and Java)
-    const cipherWithTag = Buffer.concat([ciphertext, authTag]);
+    const cipher = crypto.createCipheriv('aes-256-gcm', derivedKey, iv, { authTagLength: 16 });
+    const plaintext = JSON.stringify(SEED_DATA);
+    const ciphertext = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+    const authTag = cipher.getAuthTag();
 
-    // Build binary file:
-    // 0x00-0x03: Magic 'SVLT' (4B)
-    // 0x04-0x05: Version 1 (2B)
-    // 0x06-0x09: Iterations 600000 (4B)
-    // 0x0A-0x19: Salt (16B)
-    // 0x1A-0x25: IV (12B)
-    // 0x26-0x29: Cipher Length (4B)
-    // 0x2A-End: Ciphertext + Auth Tag
+    const ciphertextWithTag = Buffer.concat([ciphertext, authTag]);
+
     const header = Buffer.alloc(42);
     header.write('SVLT', 0, 4, 'ascii');
     header.writeUInt16BE(1, 4);
     header.writeUInt32BE(DEFAULT_ITERATIONS, 6);
-    salt.copy(header, 10);
-    iv.copy(header, 26);
-    header.writeUInt32BE(cipherWithTag.length, 38);
+    salt.copy(header, 10, 0, 16);
+    iv.copy(header, 26, 0, 12);
+    header.writeUInt32BE(ciphertextWithTag.length, 38);
 
-    const vaultBuffer = Buffer.concat([header, cipherWithTag]);
+    const vaultBuffer = Buffer.concat([header, ciphertextWithTag]);
     fs.writeFileSync(VAULT_FILE, vaultBuffer);
 
-    console.log(`[SUCCESS] vault.dat created successfully at ${VAULT_FILE}`);
-    console.log(`Size: ${vaultBuffer.length} bytes`);
-    console.log(`Default Master Password: "${MASTER_PASSWORD}"`);
+    console.log(`Seeded vault.dat successfully! Total size: ${vaultBuffer.length} bytes`);
 }
 
-createInitialVault();
+seedVault();
