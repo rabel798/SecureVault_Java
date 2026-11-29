@@ -5,8 +5,8 @@ import com.tiet.securevault.model.AccountRecord;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import javax.swing.plaf.basic.BasicArrowButton;
 import javax.swing.plaf.basic.BasicComboBoxUI;
+import javax.swing.plaf.basic.ComboPopup;
 import java.awt.*;
 import java.util.UUID;
 
@@ -28,14 +28,14 @@ public class AddEditDialog extends JDialog {
         super(parent, existing == null ? "Add account" : "Edit account", true);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
-        JPanel root = panel(BG);
+        JPanel root = backdrop();
         root.setLayout(new BorderLayout(0, 16));
         root.setBorder(new EmptyBorder(24, 26, 20, 26));
 
-        JPanel header = panel(BG);
+        JPanel header = transparentPanel();
         header.setLayout(new BorderLayout(12, 0));
         header.add(iconBadge(existing == null ? PLUS : EDIT, 40, 21), BorderLayout.WEST);
-        header.add(label(getTitle(), HEADING, TEXT), BorderLayout.CENTER);
+        header.add(label(getTitle(), BOLD.deriveFont(24f), TEXT), BorderLayout.CENTER);
         root.add(header, BorderLayout.NORTH);
 
         JPanel form = card();
@@ -51,9 +51,25 @@ public class AddEditDialog extends JDialog {
         category.setUI(new BasicComboBoxUI() {
             @Override
             protected JButton createArrowButton() {
-                return new BasicArrowButton(SwingConstants.SOUTH, SURFACE, BORDER, MUTED, BORDER);
+                JButton arrow = new JButton(new VaultIcon(CHEVRON_DOWN, MUTED, 14));
+                arrow.setBorder(BorderFactory.createEmptyBorder());
+                arrow.setContentAreaFilled(false);
+                arrow.setPreferredSize(new Dimension(24, 24));
+                return arrow;
+            }
+
+            @Override
+            protected ComboPopup createPopup() {
+                ComboPopup popup = super.createPopup();
+                popup.getList().setBackground(SURFACE);
+                popup.getList().setForeground(TEXT);
+                popup.getList().setSelectionBackground(ACCENT_BG);
+                popup.getList().setSelectionForeground(TEXT);
+                return popup;
             }
         });
+        category.setOpaque(false);
+        category.setBorder(inputBorder());
         category.setMaximumRowCount(CATEGORIES.length + 1);
         category.setSelectedItem("Personal");
 
@@ -74,8 +90,9 @@ public class AddEditDialog extends JDialog {
 
         addField(form, "Service name", service, service);
         addField(form, "Username", username, username);
-        JPanel passwordRow = new JPanel(new BorderLayout(6, 0));
-        passwordRow.setOpaque(false);
+        password.setBorder(new EmptyBorder(10, 0, 10, 0));
+        JPanel passwordRow = fieldGroup(password);
+        passwordRow.setLayout(new BorderLayout(6, 0));
         passwordRow.add(password, BorderLayout.CENTER);
         passwordRow.add(revealButton(password), BorderLayout.EAST);
         addField(form, "Password", passwordRow, password);
@@ -85,7 +102,7 @@ public class AddEditDialog extends JDialog {
         form.add(validation);
         root.add(form, BorderLayout.CENTER);
 
-        JPanel buttons = panel(BG);
+        JPanel buttons = transparentPanel();
         buttons.setLayout(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         JButton cancel = button("Cancel", null, false);
         cancel.addActionListener(event -> dispose());

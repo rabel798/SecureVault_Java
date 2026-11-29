@@ -8,45 +8,63 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.JToggleButton;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
+import javax.swing.Timer;
+import javax.swing.border.AbstractBorder;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicScrollBarUI;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GradientPaint;
+import java.awt.Insets;
+import java.awt.RadialGradientPaint;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.RenderingHints;
 import java.awt.Rectangle;
 
 final class ModernTheme {
-    static final Color BG = new Color(16, 24, 35);
-    static final Color SIDEBAR = new Color(20, 30, 43);
-    static final Color SURFACE = new Color(26, 38, 53);
-    static final Color HOVER = new Color(36, 53, 70);
-    static final Color BORDER = new Color(53, 71, 88);
-    static final Color TEXT = new Color(238, 244, 249);
-    static final Color MUTED = new Color(167, 184, 201);
-    static final Color ACCENT = new Color(126, 231, 195);
-    static final Color ACCENT_HOVER = new Color(166, 244, 215);
-    static final Color ACCENT_BG = new Color(33, 66, 66);
-    static final Color INK = new Color(12, 43, 37);
-    static final Color DANGER = new Color(255, 156, 160);
+    static final Color BG = new Color(0x0B1020);
+    static final Color SIDEBAR = new Color(0x10162A);
+    static final Color SURFACE = new Color(0x151D34);
+    static final Color HOVER = new Color(0x222E4C);
+    static final Color BORDER = new Color(0x2B3858);
+    static final Color TEXT = new Color(0xF1F4FF);
+    static final Color MUTED = new Color(0xA1ADCB);
+    static final Color ACCENT = new Color(0xBEAEFF);
+    static final Color ACCENT_BG = new Color(0x282450);
+    static final Color CYAN = new Color(0x82E4FA);
+    static final Color DANGER = new Color(0xFFA8BE);
+    private static final Color PRIMARY_START = new Color(0xC1ACFF);
+    private static final Color PRIMARY_END = new Color(0x93C5FF);
+    private static final Color INK = new Color(0x13172D);
+    private static final Color INPUT = new Color(0x10172B);
+    private static final Color HALO = new Color(0x24224D);
 
     static final Font BODY = new Font(Font.SANS_SERIF, Font.PLAIN, 14);
     static final Font SMALL = BODY.deriveFont(12f);
     static final Font BOLD = BODY.deriveFont(Font.BOLD);
     static final Font HEADING = BOLD.deriveFont(19f);
-    static final Font TITLE = BOLD.deriveFont(32f);
+    static final Font TITLE = BOLD.deriveFont(36f);
 
     static void installDialogColors() {
         UIManager.put("Panel.background", BG);
         UIManager.put("OptionPane.background", BG);
         UIManager.put("OptionPane.messageForeground", TEXT);
         UIManager.put("Label.foreground", TEXT);
+        UIManager.put("ToolTip.background", SURFACE);
+        UIManager.put("ToolTip.foreground", TEXT);
+        UIManager.put("ToolTip.border", BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER), new EmptyBorder(5, 8, 5, 8)));
     }
 
     static JLabel label(String text, Font font, Color color) {
@@ -64,18 +82,53 @@ final class ModernTheme {
         return panel;
     }
 
-    static JScrollPane scrollPane(JComponent content, Color background) {
+    static JPanel transparentPanel() {
+        JPanel panel = new JPanel();
+        panel.setOpaque(false);
+        return panel;
+    }
+
+    static JPanel backdrop() {
+        return new JPanel() {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                Graphics2D g = (Graphics2D) graphics.create();
+                float radius = Math.max(1, Math.max(getWidth() * 0.8f, getHeight() * 0.65f));
+                g.setPaint(new RadialGradientPaint(getWidth() * 0.83f, 0, radius,
+                        new float[]{0f, 1f}, new Color[]{HALO, BG}));
+                g.fillRect(0, 0, getWidth(), getHeight());
+                g.dispose();
+            }
+        };
+    }
+
+    static JPanel fieldGroup(JComponent field) {
+        JPanel panel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                paintBox(graphics, getWidth(), getHeight(), INPUT, INPUT,
+                        field.isFocusOwner() ? ACCENT : BORDER, 12);
+            }
+        };
+        panel.setOpaque(false);
+        panel.setBorder(new EmptyBorder(1, 12, 1, 1));
+        repaintOnFocus(field, panel);
+        return panel;
+    }
+
+    static JScrollPane scrollPane(JComponent content) {
         JScrollPane scroll = new JScrollPane(content);
         scroll.setBorder(null);
-        scroll.getViewport().setBackground(background);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
         scroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.getVerticalScrollBar().setOpaque(false);
         scroll.getVerticalScrollBar().setUnitIncrement(18);
         scroll.getVerticalScrollBar().setPreferredSize(new Dimension(9, 0));
         scroll.getVerticalScrollBar().setUI(new BasicScrollBarUI() {
             @Override
             protected void paintTrack(Graphics graphics, JComponent component, Rectangle bounds) {
-                graphics.setColor(background);
-                graphics.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+                // Let the surrounding surface show through.
             }
 
             @Override
@@ -109,7 +162,7 @@ final class ModernTheme {
         JPanel panel = new JPanel() {
             @Override
             protected void paintComponent(Graphics graphics) {
-                paintBox(graphics, getWidth(), getHeight(), SURFACE, BORDER, 16);
+                paintBox(graphics, getWidth(), getHeight(), SURFACE, new Color(0x131A30), BORDER, 15);
             }
         };
         panel.setOpaque(false);
@@ -117,17 +170,58 @@ final class ModernTheme {
     }
 
     static JButton button(String text, VaultIcon.Shape icon, boolean primary) {
-        return button(text, icon, primary ? INK : TEXT,
-                primary ? ACCENT : SURFACE, primary ? ACCENT_HOVER : HOVER);
+        Color from = primary ? PRIMARY_START : SURFACE;
+        Color to = primary ? PRIMARY_END : SURFACE;
+        return button(text, icon, primary ? INK : TEXT, from, to, primary);
     }
 
-    static JButton button(String text, VaultIcon.Shape icon, Color foreground, Color background, Color hover) {
+    private static JButton button(String text, VaultIcon.Shape icon, Color foreground,
+                                  Color from, Color to, boolean primary) {
         JButton button = new JButton(text) {
+            private float hover;
+            private final Timer transition = new Timer(15, event -> updateHover());
+
+            {
+                setRolloverEnabled(true);
+                addChangeListener(event -> {
+                    if (isShowing() && hover != hoverTarget()) {
+                        transition.start();
+                    }
+                });
+            }
+
+            private float hoverTarget() {
+                return isEnabled() && getModel().isRollover() ? 1f : 0f;
+            }
+
+            private void updateHover() {
+                float target = hoverTarget();
+                hover = target > hover ? Math.min(target, hover + 0.16f) : Math.max(target, hover - 0.16f);
+                if (hover == target) {
+                    transition.stop();
+                }
+                repaint();
+            }
+
+            @Override
+            public void removeNotify() {
+                transition.stop();
+                hover = 0;
+                super.removeNotify();
+            }
+
             @Override
             protected void paintComponent(Graphics graphics) {
-                Color fill = getModel().isPressed() ? hover.darker()
-                        : getModel().isRollover() ? hover : background;
-                paintBox(graphics, getWidth(), getHeight(), fill, isFocusOwner() ? ACCENT : fill, 11);
+                boolean pressed = isEnabled() && getModel().isPressed();
+                Color hoverColor = primary ? TEXT : HOVER;
+                Color start = blend(from, hoverColor, hover * (primary ? 0.32f : 1f));
+                Color end = blend(to, hoverColor, hover * (primary ? 0.32f : 1f));
+                if (pressed) {
+                    start = start.darker();
+                    end = end.darker();
+                }
+                paintBox(graphics, getWidth(), getHeight(), start, end,
+                        isFocusOwner() ? CYAN : start, 12);
                 super.paintComponent(graphics);
             }
         };
@@ -136,28 +230,56 @@ final class ModernTheme {
         button.setOpaque(false);
         button.setContentAreaFilled(false);
         button.setFocusPainted(false);
-        button.setBorder(new EmptyBorder(10, 13, 10, 13));
+        button.setBorder(new EmptyBorder(11, 15, 11, 15));
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        repaintOnFocus(button, button);
         if (icon != null) {
             button.setIcon(new VaultIcon(icon, foreground, 18));
+            button.setDisabledIcon(new VaultIcon(icon, new Color(0x657395), 18));
             button.setIconTextGap(8);
         }
         return button;
     }
 
     static JButton iconButton(VaultIcon.Shape icon, String label, Color color) {
-        JButton button = button("", icon, color, SURFACE, HOVER);
+        JButton button = button("", icon, color, SURFACE, SURFACE, false);
         button.setBorder(new EmptyBorder(8, 8, 8, 8));
         button.setToolTipText(label);
         button.getAccessibleContext().setAccessibleName(label);
         return button;
     }
 
-    static JLabel iconBadge(VaultIcon.Shape icon, int badgeSize, int iconSize) {
-        JLabel badge = new JLabel(new VaultIcon(icon, ACCENT, iconSize), SwingConstants.CENTER) {
+    static JToggleButton navigationButton() {
+        JToggleButton button = new JToggleButton() {
             @Override
             protected void paintComponent(Graphics graphics) {
-                paintBox(graphics, getWidth(), getHeight(), ACCENT_BG, ACCENT_BG, 12);
+                if (isSelected() || getModel().isRollover() || isFocusOwner()) {
+                    Color fill = isSelected() ? ACCENT_BG : HOVER;
+                    Color outline = isFocusOwner() ? CYAN : isSelected() ? new Color(0x443969) : fill;
+                    paintBox(graphics, getWidth(), getHeight(), fill, fill, outline, 11);
+                }
+                super.paintComponent(graphics);
+            }
+        };
+        button.setOpaque(false);
+        button.setContentAreaFilled(false);
+        button.setFocusPainted(false);
+        button.setRolloverEnabled(true);
+        repaintOnFocus(button, button);
+        return button;
+    }
+
+    static JLabel iconBadge(VaultIcon.Shape icon, int badgeSize, int iconSize) {
+        Color tint = switch (icon) {
+            case SCHOOL, LOCK -> CYAN;
+            case WALLET -> new Color(0x9EBFFF);
+            default -> ACCENT;
+        };
+        Color fill = blend(SURFACE, tint, 0.13f);
+        JLabel badge = new JLabel(new VaultIcon(icon, tint, iconSize), SwingConstants.CENTER) {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                paintBox(graphics, getWidth(), getHeight(), fill, SURFACE, blend(fill, tint, 0.2f), 12);
                 super.paintComponent(graphics);
             }
         };
@@ -170,11 +292,31 @@ final class ModernTheme {
     static void styleField(JTextField field) {
         field.setFont(BODY);
         field.setForeground(TEXT);
-        field.setBackground(SURFACE);
-        field.setCaretColor(ACCENT);
+        field.setOpaque(false);
+        field.setCaretColor(CYAN);
         field.setSelectionColor(ACCENT_BG);
-        field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER), new EmptyBorder(9, 11, 9, 11)));
+        field.setSelectedTextColor(TEXT);
+        field.setBorder(inputBorder());
+        repaintOnFocus(field, field);
+    }
+
+    static AbstractBorder inputBorder() {
+        return new AbstractBorder() {
+            @Override
+            public Insets getBorderInsets(Component component, Insets insets) {
+                insets.set(10, 12, 10, 12);
+                return insets;
+            }
+
+            @Override
+            public void paintBorder(Component component, Graphics graphics, int x, int y, int width, int height) {
+                Graphics2D g = (Graphics2D) graphics.create();
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setColor(component.isFocusOwner() ? CYAN : BORDER);
+                g.drawRoundRect(x, y, width - 1, height - 1, 11, 11);
+                g.dispose();
+            }
+        };
     }
 
     static JButton revealButton(JPasswordField field) {
@@ -195,13 +337,39 @@ final class ModernTheme {
         component.setAlignmentX(JComponent.LEFT_ALIGNMENT);
     }
 
-    private static void paintBox(Graphics graphics, int width, int height, Color fill, Color stroke, int radius) {
+    private static void repaintOnFocus(JComponent source, JComponent target) {
+        source.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent event) {
+                target.repaint();
+            }
+
+            @Override
+            public void focusLost(FocusEvent event) {
+                target.repaint();
+            }
+        });
+    }
+
+    private static Color blend(Color start, Color end, float amount) {
+        return new Color(
+                Math.round(start.getRed() + (end.getRed() - start.getRed()) * amount),
+                Math.round(start.getGreen() + (end.getGreen() - start.getGreen()) * amount),
+                Math.round(start.getBlue() + (end.getBlue() - start.getBlue()) * amount));
+    }
+
+    private static void paintBox(Graphics graphics, int width, int height,
+                                 Color start, Color end, Color stroke, int radius) {
+        if (width < 2 || height < 2) {
+            return;
+        }
         Graphics2D g = (Graphics2D) graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setColor(fill);
-        g.fillRoundRect(0, 0, width, height, radius, radius);
+        RoundRectangle2D box = new RoundRectangle2D.Float(0.5f, 0.5f, width - 1f, height - 1f, radius, radius);
+        g.setPaint(start.equals(end) ? start : new GradientPaint(0, 0, start, width, height, end));
+        g.fill(box);
         g.setColor(stroke);
-        g.drawRoundRect(0, 0, width - 1, height - 1, radius, radius);
+        g.draw(box);
         g.dispose();
     }
 

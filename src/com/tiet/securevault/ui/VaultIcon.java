@@ -12,7 +12,7 @@ import java.awt.RenderingHints;
 final class VaultIcon implements Icon {
     enum Shape {
         LOCK, SEARCH, PLUS, GRID, STAR, STAR_FILLED, FOLDER, SCHOOL, BRIEFCASE, WALLET,
-        LINK, COPY, EDIT, DELETE, USER, EYE, EYE_OFF
+        LINK, COPY, EDIT, DELETE, USER, EYE, EYE_OFF, CHEVRON_DOWN
     }
 
     private final Shape shape;
@@ -51,6 +51,7 @@ final class VaultIcon implements Icon {
                 g.drawLine(16, 8, 16, 10);
                 g.drawLine(12, 14, 12, 17);
             }
+            case CHEVRON_DOWN -> g.drawPolyline(new int[]{5, 12, 19}, new int[]{9, 16, 9}, 3);
             case SEARCH -> {
                 g.drawOval(4, 4, 12, 12);
                 g.drawLine(14, 14, 20, 20);

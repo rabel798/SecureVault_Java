@@ -31,28 +31,29 @@ public class LoginDialog extends JDialog {
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setResizable(false);
 
-        JPanel root = panel(BG);
-        root.setLayout(new BorderLayout(0, 18));
-        root.setBorder(new EmptyBorder(28, 28, 24, 28));
+        JPanel root = backdrop();
+        root.setLayout(new BorderLayout(0, 21));
+        root.setBorder(new EmptyBorder(30, 32, 22, 32));
 
-        JPanel header = panel(BG);
+        JPanel header = transparentPanel();
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        JLabel mark = iconBadge(LOCK, 52, 27);
-        alignLeft(mark);
+        JLabel mark = iconBadge(LOCK, 56, 30);
+        mark.setAlignmentX(Component.CENTER_ALIGNMENT);
         header.add(mark);
-        header.add(Box.createVerticalStrut(10));
+        header.add(Box.createVerticalStrut(12));
         JLabel title = label("SecureVault", TITLE, TEXT);
-        alignLeft(title);
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
         header.add(title);
+        header.add(Box.createVerticalStrut(4));
         JLabel intro = label(create ? "Create your local password vault." : "Unlock your local password vault.",
                 BODY, MUTED);
-        alignLeft(intro);
+        intro.setAlignmentX(Component.CENTER_ALIGNMENT);
         header.add(intro);
         root.add(header, BorderLayout.NORTH);
 
         JPanel form = card();
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.setBorder(new EmptyBorder(18, 18, 13, 18));
+        form.setBorder(new EmptyBorder(20, 20, 12, 20));
         JLabel fieldLabel = label("Master password", BOLD, TEXT);
         fieldLabel.setLabelFor(password);
         alignLeft(fieldLabel);
@@ -60,8 +61,9 @@ public class LoginDialog extends JDialog {
         form.add(Box.createVerticalStrut(6));
 
         styleField(password);
-        JPanel passwordRow = new JPanel(new BorderLayout(6, 0));
-        passwordRow.setOpaque(false);
+        password.setBorder(new EmptyBorder(10, 0, 10, 0));
+        JPanel passwordRow = fieldGroup(password);
+        passwordRow.setLayout(new BorderLayout(6, 0));
         passwordRow.add(password, BorderLayout.CENTER);
         passwordRow.add(revealButton(password), BorderLayout.EAST);
         alignLeft(passwordRow);
@@ -79,6 +81,9 @@ public class LoginDialog extends JDialog {
         root.add(form, BorderLayout.CENTER);
 
         JLabel fileLabel = label(vaultFile.getName(), SMALL, MUTED);
+        fileLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        fileLabel.setIcon(new VaultIcon(LOCK, CYAN, 14));
+        fileLabel.setIconTextGap(6);
         fileLabel.setToolTipText(vaultFile.getAbsolutePath());
         root.add(fileLabel, BorderLayout.SOUTH);
         setContentPane(root);

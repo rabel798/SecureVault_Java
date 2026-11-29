@@ -29,13 +29,13 @@ public class DashboardFrame extends JFrame {
     private final FileStorageHandler.VaultSession session;
     private final ButtonGroup navigation = new ButtonGroup();
     private final JPanel categories = new JPanel();
-    private final JPanel rows = panel(BG);
+    private final JPanel rows = transparentPanel();
     private final JLabel title = label("All accounts", TITLE, TEXT);
     private final JLabel count = label("", BODY, MUTED);
     private final JLabel status = label("Vault unlocked", SMALL, MUTED);
     private final JTextField search = new JTextField(18);
-    private final JToggleButton all = new JToggleButton();
-    private final JToggleButton favorites = new JToggleButton();
+    private final JToggleButton all = navigationButton();
+    private final JToggleButton favorites = navigationButton();
 
     private String categoryFilter;
     private boolean favoritesOnly;
@@ -51,7 +51,7 @@ public class DashboardFrame extends JFrame {
         add(createWorkspace(), BorderLayout.CENTER);
         refreshCategories();
         renderRows();
-        setSize(960, 660);
+        setSize(1040, 704);
         setMinimumSize(new Dimension(820, 480));
         setLocationRelativeTo(null);
     }
@@ -60,8 +60,8 @@ public class DashboardFrame extends JFrame {
         JPanel sidebar = panel(SIDEBAR);
         sidebar.setLayout(new BorderLayout(0, 24));
         sidebar.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 0, 1, BORDER), new EmptyBorder(24, 16, 18, 16)));
-        sidebar.setPreferredSize(new Dimension(200, 0));
+                BorderFactory.createMatteBorder(0, 0, 0, 1, BORDER), new EmptyBorder(26, 16, 18, 16)));
+        sidebar.setPreferredSize(new Dimension(218, 0));
 
         JPanel brand = new JPanel(new BorderLayout(10, 0));
         brand.setOpaque(false);
@@ -89,10 +89,10 @@ public class DashboardFrame extends JFrame {
         alignLeft(categories);
         links.add(categories);
 
-        JScrollPane sidebarScroll = scrollPane(links, SIDEBAR);
+        JScrollPane sidebarScroll = scrollPane(links);
         sidebar.add(sidebarScroll, BorderLayout.CENTER);
 
-        JButton lock = button("Lock and close", LOCK, MUTED, SIDEBAR, HOVER);
+        JButton lock = button("Lock and close", LOCK, false);
         lock.setHorizontalAlignment(SwingConstants.LEFT);
         lock.addActionListener(event -> dispose());
         sidebar.add(lock, BorderLayout.SOUTH);
@@ -107,47 +107,26 @@ public class DashboardFrame extends JFrame {
         item.setIconTextGap(10);
         item.setFont(BOLD);
         item.setHorizontalAlignment(SwingConstants.LEFT);
-        item.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(SIDEBAR),
-                new EmptyBorder(9, 9, 9, 9)));
-        item.setFocusPainted(false);
-        item.setContentAreaFilled(false);
-        item.setOpaque(true);
-        item.setBackground(SIDEBAR);
+        item.setBorder(new EmptyBorder(10, 11, 10, 11));
         item.setForeground(MUTED);
         item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         item.setMaximumSize(new Dimension(Integer.MAX_VALUE, item.getPreferredSize().height));
         alignLeft(item);
-        item.addChangeListener(event -> {
-            item.setBackground(item.isSelected() ? ACCENT_BG : item.getModel().isRollover() ? HOVER : SIDEBAR);
-            item.setForeground(item.isSelected() ? ACCENT : MUTED);
-        });
-        item.addFocusListener(new java.awt.event.FocusAdapter() {
-            @Override
-            public void focusGained(java.awt.event.FocusEvent event) {
-                item.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(ACCENT),
-                        new EmptyBorder(9, 9, 9, 9)));
-            }
-
-            @Override
-            public void focusLost(java.awt.event.FocusEvent event) {
-                item.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(SIDEBAR),
-                        new EmptyBorder(9, 9, 9, 9)));
-            }
-        });
+        item.addChangeListener(event -> item.setForeground(item.isSelected() ? ACCENT : MUTED));
         navigation.add(item);
         item.addActionListener(event -> action.run());
     }
 
     private JPanel createWorkspace() {
-        JPanel workspace = panel(BG);
-        workspace.setLayout(new BorderLayout(0, 14));
-        workspace.setBorder(new EmptyBorder(24, 28, 18, 28));
+        JPanel workspace = backdrop();
+        workspace.setLayout(new BorderLayout(0, 18));
+        workspace.setBorder(new EmptyBorder(26, 30, 18, 28));
 
-        JPanel header = panel(BG);
-        header.setLayout(new BorderLayout(0, 16));
-        JPanel titleRow = panel(BG);
+        JPanel header = transparentPanel();
+        header.setLayout(new BorderLayout(0, 20));
+        JPanel titleRow = transparentPanel();
         titleRow.setLayout(new BorderLayout(12, 0));
-        JPanel heading = panel(BG);
+        JPanel heading = transparentPanel();
         heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
         heading.add(title);
         heading.add(Box.createVerticalStrut(5));
@@ -156,23 +135,22 @@ public class DashboardFrame extends JFrame {
 
         JButton add = button("Add account", PLUS, true);
         add.addActionListener(event -> editAccount(null));
-        JPanel action = panel(BG);
-        action.setLayout(new FlowLayout(FlowLayout.RIGHT, 0, 5));
+        JPanel action = transparentPanel();
+        action.setLayout(new FlowLayout(FlowLayout.RIGHT, 0, 7));
         action.add(add);
         titleRow.add(action, BorderLayout.EAST);
         header.add(titleRow, BorderLayout.NORTH);
 
-        JPanel searchBox = panel(SURFACE);
-        searchBox.setLayout(new BorderLayout(9, 0));
-        searchBox.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER), new EmptyBorder(1, 11, 1, 1)));
+        JPanel searchBox = fieldGroup(search);
+        searchBox.setLayout(new BorderLayout(10, 0));
         JLabel searchLabel = new JLabel("Search", new VaultIcon(SEARCH, MUTED, 18), SwingConstants.LEFT);
         searchLabel.setForeground(MUTED);
+        searchLabel.setIconTextGap(8);
         searchLabel.setFont(SMALL);
         searchLabel.setLabelFor(search);
         searchBox.add(searchLabel, BorderLayout.WEST);
         styleField(search);
-        search.setBorder(new EmptyBorder(9, 4, 9, 10));
+        search.setBorder(new EmptyBorder(11, 4, 11, 10));
         search.setToolTipText("Search by service, username, or website");
         search.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent event) { renderRows(); }
@@ -184,13 +162,15 @@ public class DashboardFrame extends JFrame {
         workspace.add(header, BorderLayout.NORTH);
 
         rows.setLayout(new BoxLayout(rows, BoxLayout.Y_AXIS));
-        rows.setBorder(new EmptyBorder(0, 0, 4, 8));
-        workspace.add(scrollPane(rows, BG), BorderLayout.CENTER);
+        rows.setBorder(new EmptyBorder(0, 0, 4, 0));
+        workspace.add(scrollPane(rows), BorderLayout.CENTER);
 
-        JPanel footer = panel(BG);
+        JPanel footer = transparentPanel();
         footer.setLayout(new BorderLayout(10, 0));
         footer.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, BORDER), new EmptyBorder(10, 0, 0, 0)));
+        status.setIcon(new VaultIcon(LOCK, CYAN, 14));
+        status.setIconTextGap(8);
         footer.add(status, BorderLayout.CENTER);
         JLabel file = label(vaultFile.getName(), SMALL, MUTED);
         file.setToolTipText(vaultFile.getAbsolutePath());
@@ -222,7 +202,7 @@ public class DashboardFrame extends JFrame {
             names.add(categoryFilter);
         }
         for (String name : names) {
-            JToggleButton item = new JToggleButton();
+            JToggleButton item = navigationButton();
             configureNavigation(item, name, categoryIcon(name), () -> chooseView(name, false));
             item.setSelected(name.equalsIgnoreCase(categoryFilter));
             categories.add(item);
@@ -253,7 +233,7 @@ public class DashboardFrame extends JFrame {
                     && (matches(record.getServiceName(), query) || matches(record.getUsername(), query)
                     || matches(record.getUrl(), query))) {
                 if (shown > 0) {
-                    rows.add(Box.createVerticalStrut(8));
+                    rows.add(Box.createVerticalStrut(9));
                 }
                 rows.add(createRow(record));
                 shown++;
@@ -282,10 +262,10 @@ public class DashboardFrame extends JFrame {
     private JPanel createRow(AccountRecord record) {
         JPanel row = card();
         row.setLayout(new BorderLayout(12, 0));
-        row.setBorder(new EmptyBorder(10, 12, 10, 12));
-        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 66));
+        row.setBorder(new EmptyBorder(11, 13, 11, 12));
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 68));
         alignLeft(row);
-        row.add(iconBadge(categoryIcon(record.getCategory()), 38, 20), BorderLayout.WEST);
+        row.add(iconBadge(categoryIcon(record.getCategory()), 42, 21), BorderLayout.WEST);
 
         JPanel details = new JPanel(new GridLayout(2, 1, 0, 2));
         details.setOpaque(false);
@@ -300,7 +280,7 @@ public class DashboardFrame extends JFrame {
         details.add(account);
         row.add(details, BorderLayout.CENTER);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 2));
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 3));
         actions.setOpaque(false);
         boolean starred = record.isFavorite();
         JButton favorite = iconButton(starred ? STAR_FILLED : STAR,

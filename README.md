@@ -6,7 +6,7 @@ SecureVault is a Core Java desktop mini-project from Thapar Institute of Enginee
 
 ## Run on Java 17 or later
 
-On Windows, double-click `run.bat`. On any desktop with Java on its PATH, run this command from the project folder.
+On Windows, double-click `run.bat`. The launcher checks `JAVA_HOME`, `PATH`, and Gradle’s local JDK folder. On any desktop with Java on its PATH, run this command from the project folder.
 
 ```sh
 java -jar SecureVault.jar
