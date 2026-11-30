@@ -1,6 +1,6 @@
 # SecureVault
 
-SecureVault is a Core Java desktop mini-project from Thapar Institute of Engineering & Technology, Patiala. It stores account credentials in a local encrypted file. Use the dashboard to add, edit, search, categorize, and favorite accounts.
+SecureVault is a Core Java desktop mini- project from Thapar Institute of Engineering & Technology, Patiala. It stores account credentials in a local encrypted file. Use the dashboard to add, edit, search, categorize, and favorite accounts.
 
 ![SecureVault dashboard](app_screen_dashboard.png)
 
